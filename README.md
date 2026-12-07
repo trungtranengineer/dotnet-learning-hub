@@ -78,7 +78,10 @@ node tools/validate.mjs
 
 ## Hosting
 
-The repository is private. GitHub Pages for private repositories needs a paid plan (GitHub Pro, Team or Enterprise), and the published site is public unless you are on Enterprise Cloud. Alternatives: open it locally, or deploy the folder to any static host (Netlify, Cloudflare Pages, Azure Static Web Apps) with access control.
+The site is published with GitHub Pages from the `main` branch root:
+**https://trungtranengineer.github.io/dotnet-learning-hub/**
+
+The empty `.nojekyll` file stops GitHub Pages from running Jekyll, which would otherwise skip files that start with `_` (such as `content/_registry.js`).
 
 ## Accuracy notes
 
