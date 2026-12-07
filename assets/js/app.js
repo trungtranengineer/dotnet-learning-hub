@@ -56,6 +56,7 @@
   for (const t of tracks) {
     for (const p of t.topics) {
       p.track = t;
+      if (!p.links && window.DN.links) p.links = window.DN.links[p.id];
       p.pos = topics.length;
       topics.push(p);
       byId.set(p.id, p);
@@ -77,6 +78,7 @@
   const topicHref = (p) => `#/t/${p.track.id}/${p.id}`;
   const trackHref = (t) => `#/t/${t.id}`;
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
   const learnedIn = (t) => t.topics.reduce((n, p) => n + (S.learned.has(p.id) ? 1 : 0), 0);
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   const shuffle = (a) => {
@@ -104,6 +106,7 @@
     cube: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5M12 12v9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>',
     copy: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>',
     chev: '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     arrow: '<svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h52M44 4l10 8-10 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
@@ -265,6 +268,10 @@
     }
     if (p.qa && p.qa.length) {
       sec('qa', 'Check yourself', `<div class="qa">${p.qa.map(([q, a]) => `<details><summary>${md(q)}</summary><div>${md(a)}</div></details>`).join('')}</div>`);
+    }
+    if (p.links && p.links.length) {
+      sec('links', 'Sources', `<ul class="sources">${p.links.map(([title, url]) =>
+        `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="st">${esc(title)}</span><span class="sd">${esc(hostOf(url))}</span>${ICON.ext}</a></li>`).join('')}</ul>`);
     }
     const rel = (p.related || []).map((id) => byId.get(id)).filter(Boolean);
     if (rel.length) sec('related', 'Related topics', `<div class="related">${rel.map((r) => `<a href="${topicHref(r)}">${esc(r.title)}<small>${esc(r.track.title)}</small></a>`).join('')}</div>`);

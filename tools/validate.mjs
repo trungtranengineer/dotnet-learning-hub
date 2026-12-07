@@ -6,6 +6,7 @@
  *   - topic ids are unique across all tracks and `related` links resolve
  *   - inline markdown (`code`, **bold**) is balanced
  *   - code samples use a known language and highlight without errors
+ *   - every topic has at least one https source link
  *
  * Usage: node tools/validate.mjs
  */
@@ -36,7 +37,7 @@ for (const f of files) {
     errors.push(`${f}: ${e.message}`);
     continue;
   }
-  if (f !== 'content/_registry.js' && ctx.DN.tracks.length !== before + 1) errors.push(`${f}: must call DN.track() exactly once`);
+  if (!['content/_registry.js', 'content/links.js'].includes(f) && ctx.DN.tracks.length !== before + 1) errors.push(`${f}: must call DN.track() exactly once`);
   // "${" inside a code sample is a JS interpolation; the safe escape is ${'$'}
   const lines = src.split('\n');
   lines.forEach((line, i) => {
@@ -53,6 +54,7 @@ const ids = new Map();
 const LEVELS = [1, 2, 3, 4];
 let codeCount = 0;
 let qaCount = 0;
+let linkCount = 0;
 
 const checkMd = (where, text) => {
   if (typeof text !== 'string' || !text.trim()) { errors.push(`${where}: empty text`); return; }
@@ -81,6 +83,14 @@ for (const t of DN.tracks) {
     });
     if (!p.qa || !p.qa.length) warnings.push(`${w}: no flashcards (qa)`);
     if (!p.code) warnings.push(`${w}: no code sample`);
+    const links = p.links || (DN.links || {})[p.id];
+    if (!links || !links.length) errors.push(`${w}: no sources (add links in content/links.js)`);
+    linkCount += (links || []).length;
+    (links || []).forEach((l, i) => {
+      if (!Array.isArray(l) || l.length !== 2 || typeof l[0] !== 'string' || !l[0].trim()) { errors.push(`${w} links[${i}]: must be [title, url]`); return; }
+      try { if (new URL(l[1]).protocol !== 'https:') errors.push(`${w} links[${i}]: use https`); }
+      catch { errors.push(`${w} links[${i}]: invalid URL "${l[1]}"`); }
+    });
     [].concat(p.code || []).forEach((s, i) => {
       codeCount++;
       const lang = s.lang || 'cs';
@@ -96,12 +106,13 @@ for (const t of DN.tracks) {
     }
   }
 }
+for (const id of Object.keys(DN.links || {})) if (!ids.has(id)) errors.push(`content/links.js: "${id}" is not a topic id`);
 for (const t of DN.tracks) for (const p of t.topics) for (const r of p.related || []) {
   if (!ids.has(r)) errors.push(`${t.id}/${p.id}: related "${r}" does not exist`);
 }
 
 const topics = DN.tracks.reduce((n, t) => n + t.topics.length, 0);
-console.log(`Tracks: ${DN.tracks.length}  Topics: ${topics}  Code samples: ${codeCount}  Flashcards: ${qaCount}`);
+console.log(`Tracks: ${DN.tracks.length}  Topics: ${topics}  Code samples: ${codeCount}  Flashcards: ${qaCount}  Sources: ${linkCount}`);
 for (const t of DN.tracks) console.log(`  ${t.stage.padEnd(22)} ${t.title.padEnd(32)} ${t.topics.length}`);
 if (warnings.length) { console.log(`\nWarnings (${warnings.length}):`); warnings.forEach((x) => console.log('  - ' + x)); }
 if (errors.length) { console.log(`\nErrors (${errors.length}):`); errors.forEach((x) => console.log('  x ' + x)); process.exit(1); }

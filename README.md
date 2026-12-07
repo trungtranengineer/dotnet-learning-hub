@@ -2,7 +2,7 @@
 
 A static study site for learning and reviewing .NET, from the first line of C# to the runtime internals, plus every classic design pattern and the architecture patterns used in modern .NET systems.
 
-**234 topics · 18 tracks · 282 code samples · 249 flashcards**, written against **.NET 10 / C# 14** (December 2026).
+**234 topics · 18 tracks · 282 code samples · 249 flashcards · 497 source links**, written against **.NET 10 / C# 14** (December 2026).
 
 ## What's inside
 
@@ -16,7 +16,7 @@ A static study site for learning and reviewing .NET, from the first line of C# t
 | Design | Design Principles (SOLID and more), Creational, Structural and Behavioral patterns (all 23 GoF) |
 | Architecture | Enterprise Patterns, Architecture & DDD, Distributed Systems Patterns |
 
-Every topic has a level (Beginner to Expert), key points, at least one C# sample, notes and pitfalls, "check yourself" questions and links to related topics. Pattern topics add when to use and avoid them, and where .NET itself uses them.
+Every topic has a level (Beginner to Expert), key points, at least one C# sample, notes and pitfalls, "check yourself" questions, **sources** (official Microsoft Learn docs, library repos, and the canonical pattern catalogues by Fowler, refactoring.guru and the Azure Architecture Center) and links to related topics. Pattern topics add when to use and avoid them, and where .NET itself uses them.
 
 ## Features
 
@@ -63,17 +63,20 @@ assets/js/highlight.js     tiny syntax highlighter
 assets/js/app.js           router, views, search, progress, flashcards, quiz
 content/_registry.js       DN registry, roadmap stages, topic schema docs
 content/NN-*.js            one file per track
+content/links.js           sources for every topic, keyed by topic id
 tools/validate.mjs         content validator
+tools/check-links.mjs      checks every source URL responds
 ```
 
 ## Adding or editing content
 
-1. Edit a file in `content/` (or add a new one and list it in `index.html`). The topic schema is documented at the top of `content/_registry.js`.
+1. Edit a file in `content/` (or add a new one and list it in `index.html`). The topic schema is documented at the top of `content/_registry.js`. Every topic needs at least one source in `content/links.js`.
 2. Code samples use the `c` tag (`String.raw`), so backslashes stay literal. Do not put backticks or `${` inside samples; write `${'$'}` for a literal `${`.
 3. Run the validator. It checks syntax, required fields, unique IDs, related links, balanced inline markdown and code languages:
 
 ```sh
-node tools/validate.mjs
+node tools/validate.mjs       # structure, IDs, links, markdown
+node tools/check-links.mjs    # requests every source URL (takes a few minutes; throttled per host)
 ```
 
 ## Hosting

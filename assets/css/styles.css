@@ -507,6 +507,17 @@ tr:last-child td { border-bottom: 0; }
 }
 .qa details[open] summary::before { content: "A"; background: var(--amber-soft); color: var(--amber); }
 .qa details > div { padding: 0 18px 16px 48px; color: var(--muted); }
+.sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sources a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px;
+  padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--text); text-decoration: none;
+}
+.sources a:hover { border-color: var(--violet); color: var(--text); }
+.sources .st { font-weight: 600; overflow-wrap: anywhere; }
+.sources .sd { grid-column: 1; font-size: 13.5px; color: var(--faint); }
+.sources svg { grid-column: 2; grid-row: 1 / span 2; color: var(--faint); }
+.sources a:hover svg { color: var(--violet); }
 .related { display: flex; flex-wrap: wrap; gap: 8px; }
 .related a { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--text); font-size: 15px; font-weight: 600; }
 .related a:hover { border-color: var(--violet); color: var(--violet); }
