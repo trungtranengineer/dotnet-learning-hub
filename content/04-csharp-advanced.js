@@ -46,10 +46,6 @@ static int CountWords(ReadOnlySpan<char> text)
 async Task<int> ReadAsync(Stream s, Memory<byte> dest) => await s.ReadAsync(dest);
 ` }],
       warn: 'Keep `stackalloc` sizes small and bounded (a few hundred bytes to a few KB). Large or user-controlled sizes can overflow the stack; fall back to `ArrayPool` above a threshold.',
-      qa: [
-        ['Why can a Span<T> not be used across an await?', 'It is a ref struct that may point at stack memory, and the async state machine stores locals on the heap, so the compiler forbids it. Use Memory<T> instead.'],
-        ['What does slicing a span allocate?', 'Nothing. A slice is a new span struct pointing into the same memory with a different start and length.']
-      ],
       related: ['ref-structs', 'array-pool-object-pool', 'string-performance']
     },
     {
@@ -102,7 +98,6 @@ public ref struct Tokenizer(ReadOnlySpan<char> text)
     }
 }
 ` }],
-      qa: [['Why does CollectionsMarshal.GetValueRefOrAddDefault speed up counting?', 'It hashes the key once and returns a reference to the value slot, so you read and write without a separate TryGetValue and indexer set.']],
       related: ['span-memory', 'struct-performance']
     },
     {
@@ -135,7 +130,6 @@ var filtered = items.Where(x => x > limit);    // allocates a closure + delegate
 // Static lambda: no capture, delegate is cached
 var evens = items.Where(static x => x % 2 == 0);
 ` }],
-      qa: [['How do generic constraints avoid boxing?', 'The JIT compiles a specialised version for each value type and calls the struct method directly (a constrained call), instead of converting the struct to an interface reference.']],
       related: ['value-vs-reference', 'performance-mindset', 'benchmarking']
     },
     {
@@ -176,7 +170,6 @@ var buf = new Buffer8<int>();
 buf[0] = 1;
 Span<int> span = buf;                                 // inline arrays convert to spans
 ` }],
-      qa: [['What is a defensive copy?', 'A hidden copy the compiler makes when you call a member on a readonly reference to a non-readonly struct, because the member might mutate it.']],
       related: ['value-vs-reference', 'ref-structs', 'structs-records']
     },
     {
@@ -223,7 +216,6 @@ try { sb.Append("pooled"); Console.WriteLine(sb); }
 finally { pool.Return(sb); }
 ` }],
       warn: 'Pooling adds complexity and use-after-return bugs. Only pool when a profiler shows allocations in that path matter.',
-      qa: [['Why must you only use the requested length of a rented array?', 'Rent may return a larger array (pools use size buckets), and the extra elements may contain stale data from previous users.']],
       related: ['span-memory', 'garbage-collector', 'flyweight']
     },
     {
@@ -273,7 +265,6 @@ static TId ParseId<TId>(string text) where TId : IEntityId<TId> =>
 
 OrderId id = ParseId<OrderId>("ord_3f2504e0-4f89-11d3-9a0c-0305e82c3301");
 ` }],
-      qa: [['What enables generic math in C#?', 'Static abstract interface members (C# 11), which let interfaces like INumber<T> require operators and static properties such as T.Zero.']],
       related: ['generics', 'interfaces', 'operator-overloading']
     },
     {
@@ -329,7 +320,6 @@ public partial class Customer
 // Generated at compile time:
 // public override string ToString() => $"Customer(Name = {Name}, Age = {Age})";
 ` }],
-      qa: [['Why do modern .NET libraries prefer source generators over reflection?', 'Generated code runs at full speed with no startup reflection cost, is visible and debuggable, and is compatible with trimming and Native AOT.']],
       related: ['attributes-reflection', 'native-aot-trimming', 'system-text-json']
     },
     {
@@ -368,7 +358,6 @@ static Func<T, object?> Getter<T>(string property)
 }
 ` }],
       tip: 'EF Core does not translate `Expression.Invoke` in every case. For production filter composition, the LinqKit library or a parameter-replacing `ExpressionVisitor` is more reliable.',
-      qa: [['What is the difference between Func<T,bool> and Expression<Func<T,bool>>?', 'Func is compiled code you can only run. Expression is a data structure describing the code, which can be inspected, translated (to SQL) or compiled later.']],
       related: ['ienumerable-iqueryable', 'specification', 'interpreter']
     },
     {
@@ -397,7 +386,6 @@ value = value + 5;          // resolved at run time
 var node = JsonNode.Parse("""{"user":{"name":"Ana"}}""")!;
 string? name = node["user"]?["name"]?.GetValue<string>();
 ` }],
-      qa: [['What happens when you call a missing method on a dynamic variable?', 'It compiles, then throws RuntimeBinderException when the call is executed.']],
       related: ['attributes-reflection', 'system-text-json']
     },
     {
@@ -430,7 +418,6 @@ ReadOnlySpan<byte> bytes = [1, 0, 0, 0, 2, 0, 0, 0];
 ReadOnlySpan<int> ints = MemoryMarshal.Cast<byte, int>(bytes);   // [1, 2] on little-endian
 int first = BinaryPrimitives.ReadInt32LittleEndian(bytes);       // endian-safe
 ` }],
-      qa: [['What does the fixed statement do?', 'It pins a managed object for the duration of the block so the garbage collector cannot move it while you use a raw pointer to it.']],
       related: ['span-memory', 'interop-pinvoke']
     },
     {
@@ -463,7 +450,6 @@ if (OperatingSystem.IsWindows())
 else
     Console.WriteLine($"PID: {Native.GetPid()}");
 ` }],
-      qa: [['Why prefer LibraryImport over DllImport?', 'LibraryImport generates the marshalling code at compile time, so it is faster, debuggable and compatible with Native AOT, while DllImport relies on run-time marshalling stubs.']],
       related: ['unsafe-code', 'native-aot-trimming', 'source-generators']
     },
     {
@@ -496,7 +482,6 @@ internal partial class AppJson : JsonSerializerContext { }
 dotnet publish -c Release -r linux-x64 -p:PublishAot=true
 ls -lh bin/Release/net10.0/linux-x64/publish/
 ` }],
-      qa: [['What kinds of code commonly break under trimming?', 'Code that discovers types or members by name via reflection, dynamic assembly loading, and runtime code generation, because the trimmer cannot see those uses statically.']],
       related: ['compilation-pipeline', 'source-generators', 'system-text-json', 'publishing']
     },
     {
@@ -530,7 +515,6 @@ static int SumVectorized(ReadOnlySpan<int> values)
 
 float similarity = TensorPrimitives.CosineSimilarity(embeddingA, embeddingB);
 ` }],
-      qa: [['Why do SIMD loops need a remainder loop?', 'Vectors process a fixed number of elements at a time; when the length is not a multiple of that width, the leftover elements are handled one by one.']],
       related: ['performance-mindset', 'benchmarking']
     },
     {
@@ -567,7 +551,6 @@ var plugins = asm.GetTypes()
 foreach (var p in plugins) p.Run();
 ctx.Unload();
 ` }],
-      qa: [['Why return null from Load for the shared contracts assembly?', 'It makes the runtime fall back to the default context, so host and plugin share the same interface types. Otherwise the plugin type would not be assignable to the host interface.']],
       related: ['attributes-reflection', 'modular-monolith']
     }
   ]

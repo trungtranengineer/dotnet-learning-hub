@@ -29,7 +29,6 @@ Shop.DataAccess     (EF Core, repositories)   -> references the database
 Dependency direction: Web -> Business -> DataAccess -> Database
 ` }],
       real: 'Many classic ASP.NET MVC and WebForms applications, and most enterprise templates before 2015, use a layered structure.',
-      qa: [['What is the main weakness of a classic layered architecture?', 'The business layer depends on the data access layer, so domain logic is coupled to persistence details and hard to test in isolation.']],
       related: ['clean-architecture', 'onion-architecture', 'architecture-tests']
     },
     {
@@ -74,7 +73,6 @@ public sealed class PlaceOrderHandler(IOrderRepository orders, IPaymentGateway p
 }
 ` }],
       real: 'Popular .NET templates (Jason Taylor\'s CleanArchitecture, Ardalis CleanArchitecture) and Microsoft\'s eShopOnWeb reference app follow this structure.',
-      qa: [['What is the dependency rule in Clean Architecture?', 'Source code dependencies may only point inward: outer rings (infrastructure, UI) depend on inner rings (application, domain), never the reverse.']],
       related: ['hexagonal-architecture', 'onion-architecture', 'dip', 'vertical-slice-architecture']
     },
     {
@@ -125,7 +123,6 @@ public sealed class PostgresCustomerStore(ShopDb db) : ICustomerStore { /* EF Co
 public sealed class InMemoryCustomerStore : ICustomerStore { private readonly List<Customer> _all = []; public Task<bool> EmailExistsAsync(Email e, CancellationToken ct) => Task.FromResult(_all.Any(c => c.Email == e)); public Task SaveAsync(Customer c, CancellationToken ct) { _all.Add(c); return Task.CompletedTask; } }
 ` }],
       real: 'ASP.NET Core endpoints and message consumers act as driving adapters; EF Core repositories, HTTP clients and email senders behind interfaces act as driven adapters.',
-      qa: [['What is the difference between a driving and a driven port?', 'A driving port is how external actors use the application (called by HTTP, CLI, tests); a driven port is something the application needs from the outside (database, email), implemented by an adapter.']],
       related: ['clean-architecture', 'adapter', 'dip', 'onion-architecture']
     },
     {
@@ -158,7 +155,6 @@ public sealed class InMemoryCustomerStore : ICustomerStore { private readonly Li
           All dependencies point inward.
 ` }],
       real: 'Many .NET line-of-business systems built since 2010 use Onion terminology; it shaped later Clean Architecture templates.',
-      qa: [['What sits at the centre of the Onion architecture?', 'The domain model (entities and value objects), with no dependencies on any outer ring.']],
       related: ['clean-architecture', 'hexagonal-architecture', 'layered-architecture']
     },
     {
@@ -206,7 +202,6 @@ public static class CancelOrder
 }
 ` }],
       real: 'Libraries and templates such as FastEndpoints, Carter, Wolverine HTTP endpoints and many Minimal API samples encourage slice-per-feature organisation.',
-      qa: [['How does Vertical Slice Architecture differ from layered architecture?', 'It groups code by feature (each request is a self-contained slice through all technical concerns) rather than by technical layer, so a feature change touches one place.']],
       related: ['cohesion-coupling', 'minimal-apis', 'cqrs', 'clean-architecture']
     },
     {
@@ -262,7 +257,6 @@ public static class CatalogModule
 }
 ` }],
       real: 'Shopify and many .NET teams publicly describe modular monoliths; Milan Jovanovic and Kamil Grzybek have popular .NET reference implementations.',
-      qa: [['What distinguishes a modular monolith from a plain monolith?', 'Strict module boundaries: each module owns its data and exposes only a public contract, so modules cannot reach into each other\'s internals or tables even though they deploy together.']],
       related: ['microservices-vs-monolith', 'ddd-strategic', 'architecture-tests', 'cohesion-coupling']
     },
     {
@@ -306,7 +300,6 @@ public sealed class CrmCustomerTranslator
 }
 ` }],
       real: 'Microsoft\'s eShop reference application splits Catalog, Basket, Ordering and Identity into bounded contexts with separate data stores.',
-      qa: [['What is a bounded context?', 'An explicit boundary within which a particular domain model and its ubiquitous language are consistent; the same term may mean something different in another context.']],
       related: ['ddd-aggregates', 'modular-monolith', 'microservices-vs-monolith', 'adapter']
     },
     {
@@ -360,7 +353,6 @@ public sealed class Customer                       // entity: identity matters
 }
 ` }],
       real: '`DateTime`, `TimeSpan`, `Guid`, `decimal` and `Uri` are value objects in the BCL: immutable and compared by value.',
-      qa: [['How do you decide between an entity and a value object?', 'If you care about which specific instance it is over time (identity and lifecycle), it is an entity; if any instance with the same values is interchangeable, it is a value object.']],
       related: ['ddd-aggregates', 'records-immutability', 'strongly-typed-ids', 'code-smells']
     },
     {
@@ -423,7 +415,6 @@ public sealed class OrderLine(string sku, int qty, Money price)   // internal en
 }
 ` }],
       real: 'EF Core supports aggregate-friendly mapping: private setters, backing fields for collections, owned/complex types for value objects, and optimistic concurrency tokens on the root.',
-      qa: [['Why should one transaction modify only one aggregate?', 'Aggregates are consistency boundaries; changing several in one transaction increases contention and coupling, so cross-aggregate rules are handled with domain events and eventual consistency.']],
       related: ['ddd-entities-value-objects', 'domain-events', 'repository', 'efcore-concurrency']
     },
     {
@@ -472,7 +463,6 @@ public sealed class DomainEventDispatcher(IServiceProvider sp) : IDomainEventDis
 }
 ` }],
       real: 'MediatR notifications, Wolverine, MassTransit and the eShop reference app are common ways to dispatch domain and integration events in .NET.',
-      qa: [['What is the difference between a domain event and an integration event?', 'A domain event is handled inside the same bounded context and process; an integration event is published to other services through a message broker, typically via an outbox.']],
       related: ['ddd-aggregates', 'observer', 'outbox', 'pub-sub', 'unit-of-work']
     },
     {
@@ -526,7 +516,6 @@ public sealed class GetCustomerOrders(NpgsqlDataSource db)
 }
 ` }],
       real: 'MediatR, Wolverine and Marten (with projections) are frequently used to implement CQRS in .NET; Microsoft\'s eShop Ordering service follows it.',
-      qa: [['Does CQRS require separate databases or event sourcing?', 'No. The core idea is separate models for reads and writes; they can share one database. Separate stores and event sourcing are optional extensions.']],
       related: ['command', 'event-sourcing', 'dapper', 'mediatr', 'vertical-slice-architecture']
     },
     {
@@ -593,7 +582,6 @@ await session.SaveChangesAsync(ct);
 var account = await session.Events.AggregateStreamAsync<Account>(accountId, token: ct);
 ` }],
       real: 'Marten turns PostgreSQL into an event store for .NET; EventStoreDB (now KurrentDB) has an official .NET client; Git is a familiar example of an event-sourced history.',
-      qa: [['How is current state obtained in an event-sourced system?', 'By replaying the aggregate\'s stored events in order (optionally starting from a snapshot) and applying each one to rebuild its state.']],
       related: ['cqrs', 'domain-events', 'memento', 'saga']
     },
     {
@@ -633,7 +621,6 @@ Split a module out into a service only if most answers are yes:
 [ ] Do we have CI/CD, tracing, metrics and on-call for one more service?
 ` }],
       real: 'Microsoft\'s eShop reference app demonstrates microservices with Aspire; Segment publicly moved back from microservices to a monolith when the costs outweighed the benefits, and Shopify runs its core as a modular monolith.',
-      qa: [['What is a distributed monolith?', 'A system split into services that are still tightly coupled (shared databases, synchronous call chains, lockstep deployments), giving the costs of microservices without their independence.']],
       related: ['modular-monolith', 'ddd-strategic', 'api-gateway', 'saga']
     }
   ]

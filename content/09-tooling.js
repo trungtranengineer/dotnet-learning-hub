@@ -32,7 +32,6 @@ code .
 # Rider and Visual Studio open .sln / .slnx files directly
 open Shop.slnx
 ` }],
-      qa: [['Which file should hold team-wide code style settings so every IDE applies them?', '.editorconfig at the repository root.']],
       related: ['analyzers-editorconfig', 'debugging']
     },
     {
@@ -74,7 +73,6 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 dotnet format                       # fix style and analyzer issues
 dotnet format --verify-no-changes   # CI check: non-zero exit if anything would change
 ` }],
-      qa: [['What does EnforceCodeStyleInBuild do?', 'It runs the IDE code-style analyzers (IDExxxx) during dotnet build, so style rules configured in .editorconfig are enforced in CI, not just in the editor.']],
       related: ['sdk-style-projects', 'github-actions', 'clean-code']
     },
     {
@@ -110,7 +108,6 @@ public void Process(Order order)
 }
 ` }],
       tip: 'When a bug only happens in production, reproduce it with the same data in a test first. A failing test documents the bug and proves the fix.',
-      qa: [['What is a tracepoint?', 'A breakpoint that logs a message (which can include expressions) to the output window and continues, instead of pausing execution.']],
       related: ['diagnostics-tools', 'ides']
     },
     {
@@ -142,7 +139,6 @@ dotnet-dump analyze core_20261207_101500
 # > gcroot 0x7f3a1c0a2b10    why is this object still alive
 # > clrstack -all            what is every thread doing
 ` }],
-      qa: [['Which counter suggests thread-pool starvation?', 'A growing ThreadPool Queue Length (work items waiting) while CPU stays low, often with thread count slowly climbing.']],
       related: ['garbage-collector', 'performance-mindset', 'opentelemetry', 'async-pitfalls']
     },
     {
@@ -168,7 +164,6 @@ dotnet csharpier format .
 
 dnx dotnet-serve -- -o             # .NET 10: run once, no install
 ` }],
-      qa: [['Why prefer a local tool manifest over global tools for a team repo?', 'The manifest is committed, so every developer and CI agent restores the exact same tool versions with dotnet tool restore.']],
       related: ['dotnet-cli', 'versioning-releasing']
     },
     {
@@ -187,7 +182,6 @@ dnx dotnet-serve -- -o             # .NET 10: run once, no install
 dotnet watch --project src/Shop.Api
 dotnet watch test --project tests/Shop.Domain.Tests
 ` }],
-      qa: [['What is a rude edit in Hot Reload?', 'A code change the runtime cannot apply to a running process (for example certain signature or type layout changes), which requires restarting the app.']],
       related: ['dotnet-cli', 'ides']
     },
     {
@@ -241,7 +235,6 @@ jobs:
       - run: dotnet pack -c Release -o out
       - run: dotnet nuget push "out/*.nupkg" -k ${'$'}{{ secrets.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json
 ` }],
-      qa: [['Why use dotnet restore --locked-mode in CI?', 'It fails the build if packages.lock.json would change, guaranteeing CI restores exactly the dependency versions that were reviewed.']],
       related: ['analyzers-editorconfig', 'code-coverage', 'docker']
     },
     {
@@ -279,7 +272,6 @@ dotnet publish src/Shop.Api -c Release /t:PublishContainer \
 
 docker run --rm -p 8080:8080 -e ConnectionStrings__Shop="Host=db;..." shop-api
 ` }],
-      qa: [['What is a chiseled .NET container image?', 'A minimal Ubuntu-based image with only the files .NET needs: no shell or package manager, non-root by default, giving a smaller attack surface and size.']],
       related: ['publishing', 'aspire', 'health-checks', 'github-actions']
     },
     {
@@ -446,7 +438,6 @@ volumes:
         ],
         note: 'The service code is the same under both: `builder.AddNpgsqlDbContext<ShopDb>("shopdb")` reads `ConnectionStrings__shopdb`, whoever sets it. They are not either/or, either. A common setup uses Aspire for development and generates a Compose file for a single-host environment: add `builder.AddDockerComposeEnvironment("compose")` (package Aspire.Hosting.Docker) and run `aspire publish`.'
       },
-      qa: [['What does WithReference do in an Aspire AppHost?', 'It makes one resource available to another: Aspire injects the connection string or service discovery endpoint as configuration into the referencing project.']],
       related: ['opentelemetry', 'docker', 'service-discovery', 'health-checks']
     },
     {
@@ -500,7 +491,6 @@ public sealed class OrderTelemetry
     }
 }
 ` }],
-      qa: [['What .NET types represent OpenTelemetry spans and metrics?', 'Spans are System.Diagnostics.Activity objects created from an ActivitySource; metrics use System.Diagnostics.Metrics.Meter instruments such as Counter and Histogram.']],
       related: ['logging', 'aspire', 'diagnostics-tools', 'serilog']
     },
     {
@@ -534,7 +524,6 @@ public sealed class OrderTelemetry
   <PackageReference Include="MinVer" PrivateAssets="all" />
 </ItemGroup>
 ` }],
-      qa: [['Under SemVer, which version part changes for a breaking API change?', 'The major version (for example 2.4.1 to 3.0.0).']],
       related: ['nuget', 'github-actions']
     },
     {
@@ -561,7 +550,6 @@ dotnet publish -c Release -r win-x64 -p:PublishSingleFile=true --self-contained
 dotnet publish -c Release -r osx-arm64 -p:PublishTrimmed=true --self-contained
 dotnet publish -c Release -r linux-x64 -p:PublishAot=true
 ` }],
-      qa: [['What is a runtime identifier (RID)?', 'A string naming the target OS and CPU, such as linux-x64, win-arm64 or osx-arm64, needed for self-contained, single-file and AOT publishing.']],
       related: ['native-aot-trimming', 'docker', 'compilation-pipeline']
     }
   ]

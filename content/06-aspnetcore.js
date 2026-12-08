@@ -42,7 +42,6 @@ app.MapOrderEndpoints();
 
 app.Run();
 ` }],
-      qa: [['What is the difference between builder.Services and app.Use...?', 'builder.Services registers dependencies before the app is built; app.Use... adds middleware to the request pipeline after it is built.']],
       related: ['dependency-injection', 'middleware', 'configuration']
     },
     {
@@ -100,10 +99,6 @@ public sealed class Nightly(IServiceScopeFactory scopes)
           ['Transient', 'Anything (but inherits the consumer lifetime in practice)']
         ]
       },
-      qa: [
-        ['What is a captive dependency?', 'A longer-lived service (such as a singleton) holding a shorter-lived one (scoped or transient), which then lives far longer than intended, for example a DbContext shared across requests.'],
-        ['What lifetime should a DbContext have?', 'Scoped: one instance per request, which is what AddDbContext registers.']
-      ],
       related: ['di-pattern', 'dip', 'options-pattern', 'service-locator']
     },
     {
@@ -141,7 +136,6 @@ dotnet user-secrets set "Payments:ApiKey" "sk_test_123"
 # Environment variables use double underscores
 export Payments__TimeoutSeconds=5
 ` }],
-      qa: [['How do you set the configuration key Payments:Retries with an environment variable?', 'Name the variable Payments__Retries; double underscores replace the colon separator.']],
       related: ['options-pattern', 'secrets-management']
     },
     {
@@ -181,7 +175,6 @@ public sealed class PaymentClient(IOptionsMonitor<PaymentOptions> options, HttpC
     }
 }
 ` }],
-      qa: [['Which options interface reflects configuration changes in a singleton service?', 'IOptionsMonitor<T>, via CurrentValue and OnChange. IOptions<T> never changes and IOptionsSnapshot<T> is scoped.']],
       related: ['configuration', 'dependency-injection']
     },
     {
@@ -222,7 +215,6 @@ public sealed partial class CheckoutService(ILogger<CheckoutService> logger)
 }
 ` }],
       warn: 'Do not write `logger.LogInformation($"Order {id}")`. The interpolated string is built even when the level is disabled, and the value is lost as a structured property.',
-      qa: [['Why use message templates instead of string interpolation in log calls?', 'Templates keep placeholders as named structured properties and avoid formatting when the level is disabled; interpolation produces a flat string every time.']],
       related: ['serilog', 'opentelemetry']
     },
     {
@@ -271,7 +263,6 @@ app.Use(async (ctx, next) =>
     await next(ctx);
 });
 ` }],
-      qa: [['Why must UseAuthentication come before UseAuthorization?', 'Authorization needs to know who the user is; authentication middleware populates HttpContext.User first.']],
       related: ['chain-of-responsibility', 'pipeline-pattern', 'filters']
     },
     {
@@ -315,7 +306,6 @@ public record CreateOrder([Required] string CustomerId, [MinLength(1)] List<Line
 
 builder.Services.AddValidation();   // .NET 10: validates CreateOrder automatically
 ` }],
-      qa: [['What advantage does Results<Ok<T>, NotFound> have over IResult?', 'The possible responses are part of the method signature, so they are checked at compile time and appear automatically in OpenAPI documentation.']],
       related: ['controllers', 'routing', 'openapi', 'vertical-slice-architecture']
     },
     {
@@ -361,7 +351,6 @@ public sealed record CreateProductRequest(
     [Required, StringLength(100)] string Name,
     [Range(0.01, 100_000)] decimal Price);
 ` }],
-      qa: [['What does the [ApiController] attribute add?', 'Attribute routing requirement, automatic 400 ProblemDetails responses for invalid model state, binding source inference (complex types from body), and ProblemDetails for error status codes.']],
       related: ['minimal-apis', 'filters', 'fluentvalidation']
     },
     {
@@ -391,7 +380,6 @@ app.MapPost("/orders", (LinkGenerator links, HttpContext ctx) =>
     return Results.Created(url, new { id });
 });
 ` }],
-      qa: [['Should route constraints be used for validation?', 'No. They decide which endpoint matches; a failed constraint returns 404 rather than a helpful 400. Validate input inside the endpoint.']],
       related: ['minimal-apis', 'controllers']
     },
     {
@@ -434,7 +422,6 @@ public sealed class AuditAttribute : ActionFilterAttribute
     }
 }
 ` }],
-      qa: [['When would you choose a filter over middleware?', 'When the logic needs endpoint-specific context such as bound arguments, action metadata or the result object, or should apply only to some endpoints.']],
       related: ['middleware', 'decorator', 'fluentvalidation']
     },
     {
@@ -487,7 +474,6 @@ app.UseExceptionHandler();
   "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
 }
 ` }],
-      qa: [['What does IExceptionHandler.TryHandleAsync returning false mean?', 'The handler did not handle the exception, so the next registered handler (or the default behaviour) runs.']],
       related: ['exceptions', 'result-pattern', 'middleware']
     },
     {
@@ -528,7 +514,6 @@ app.MapGet("/me", (ClaimsPrincipal user) => new
     Email = user.FindFirstValue(ClaimTypes.Email)
 }).RequireAuthorization();
 ` }],
-      qa: [['Which JWT properties must an API validate?', 'The signature (signing key), issuer, audience and expiry (lifetime), at minimum.']],
       related: ['authorization', 'backend-for-frontend', 'identity-libraries']
     },
     {
@@ -573,7 +558,6 @@ app.MapGet("/orders/{id:guid}", async (Guid id, IOrderService svc, IAuthorizatio
 
 app.MapPost("/refunds", () => Results.Ok()).RequireAuthorization("CanRefund");
 ` }],
-      qa: [['What is resource-based authorization?', 'Checking a permission against a specific resource instance (for example the order being viewed), using IAuthorizationService with the resource as input.']],
       related: ['authentication', 'owasp-aspnet']
     },
     {
@@ -597,7 +581,6 @@ builder.Services.AddCors(o => o.AddPolicy("web", p => p
 
 app.UseCors("web");
 ` }],
-      qa: [['Does CORS protect an API from malicious servers or curl?', 'No. CORS is enforced by browsers only; other clients ignore it. Use authentication and authorization for protection.']],
       related: ['owasp-aspnet', 'middleware']
     },
     {
@@ -634,7 +617,6 @@ app.UseRateLimiter();
 app.MapGet("/search", Search).RequireRateLimiting("per-user");
 app.MapGet("/reports/{id}", BuildReport).RequireRateLimiting("reports");
 ` }],
-      qa: [['Which rate-limiting algorithm allows short bursts while enforcing an average rate?', 'Token bucket: tokens accumulate up to a limit, so a burst can spend saved tokens, while refill rate caps the average.']],
       related: ['api-gateway', 'bulkhead']
     },
     {
@@ -672,7 +654,6 @@ public sealed class PriceService(HybridCache cache, IPriceApi api)
             cancellationToken: ct);
 }
 ` }],
-      qa: [['What is a cache stampede and how does HybridCache help?', 'Many concurrent requests miss the same key and all rebuild it at once, hammering the backend. HybridCache coalesces them so one caller rebuilds while others wait for that result.']],
       related: ['memory-caching', 'cache-aside', 'redis-cache']
     },
     {
@@ -704,7 +685,6 @@ public sealed class PaymentGatewayHealthCheck(IPaymentClient client) : IHealthCh
             : HealthCheckResult.Degraded("Payment gateway slow or unreachable");
 }
 ` }],
-      qa: [['Why should a liveness check not test the database?', 'If the database goes down, every instance would fail liveness and be restarted in a loop, which does not fix the database. Dependencies belong in readiness.']],
       related: ['docker', 'aspire', 'circuit-breaker']
     },
     {
@@ -746,7 +726,6 @@ public sealed class OutboxPublisher(IServiceScopeFactory scopes, ILogger<OutboxP
 
 builder.Services.AddHostedService<OutboxPublisher>();
 ` }],
-      qa: [['How do you use a scoped DbContext from a BackgroundService?', 'Inject IServiceScopeFactory, create a scope per unit of work, and resolve the DbContext from that scope.']],
       related: ['channels', 'timers', 'outbox', 'background-jobs']
     },
     {
@@ -789,7 +768,6 @@ public sealed class ApiKeyHandler(IConfiguration config) : DelegatingHandler
 
 public record Repo(string Name, int StargazersCount);
 ` }],
-      qa: [['What two problems does IHttpClientFactory solve?', 'Socket exhaustion from creating and disposing many HttpClients, and stale DNS from one long-lived client, by pooling and rotating message handlers.']],
       related: ['polly-resilience', 'refit', 'retry-backoff', 'idisposable']
     },
     {
@@ -828,7 +806,6 @@ app.MapGet("/products/{id:int}", GetProduct)
    .Produces<ProductDto>()
    .ProducesProblem(StatusCodes.Status404NotFound);
 ` }],
-      qa: [['Which package replaced Swashbuckle in the ASP.NET Core templates?', 'Microsoft.AspNetCore.OpenApi, with AddOpenApi and MapOpenApi, starting in .NET 9.']],
       related: ['minimal-apis', 'api-versioning']
     },
     {
@@ -860,7 +837,6 @@ var orders = app.MapGroup("/v{version:apiVersion}/orders").WithApiVersionSet(ver
 orders.MapGet("/{id:guid}", GetOrderV1).MapToApiVersion(1);
 orders.MapGet("/{id:guid}", GetOrderV2).MapToApiVersion(2);
 ` }],
-      qa: [['Which kinds of API change do not require a new version?', 'Additive, backwards-compatible changes such as new endpoints or new optional response fields that clients can ignore.']],
       related: ['openapi', 'strangler-fig']
     },
     {
@@ -896,7 +872,6 @@ public sealed class OrderStatusNotifier(IHubContext<OrderHub, IOrderClient> hub)
         hub.Clients.Group($"order-{orderId}").StatusChanged(orderId, status);
 }
 ` }],
-      qa: [['How do you send a SignalR message from a background service?', 'Inject IHubContext<THub> (or the strongly typed version) and call Clients.All, Group or User from it.']],
       related: ['observer', 'pub-sub', 'blazor']
     },
     {
@@ -942,7 +917,6 @@ app.MapGrpcService<InventoryService>();
 // Client side
 builder.Services.AddGrpcClient<Inventory.InventoryClient>(o => o.Address = new Uri("https://inventory"));
 ` }],
-      qa: [['Why can browsers not call standard gRPC services directly?', 'Browser APIs do not expose the HTTP/2 framing and trailers gRPC needs; gRPC-Web or JSON transcoding bridge the gap.']],
       related: ['signalr', 'api-gateway']
     },
     {
@@ -986,7 +960,6 @@ builder.Services.AddGrpcClient<Inventory.InventoryClient>(o => o.Address = new U
     private Task Checkout() => Cart.CheckoutAsync();
 }
 ` }],
-      qa: [['What is the difference between Interactive Server and Interactive WebAssembly render modes?', 'Interactive Server runs component code on the server and syncs UI over a SignalR connection; WebAssembly downloads the runtime and runs the code in the browser.']],
       related: ['signalr', 'app-models']
     }
   ]

@@ -37,10 +37,6 @@ dotnet --list-runtimes
 dotnet --info
 ` }],
       tip: 'Pin the SDK for a repo with a `global.json` file so every machine and CI agent builds with the same compiler.',
-      qa: [
-        ['What is the difference between the .NET SDK and the .NET runtime?', 'The runtime only executes apps (CLR + libraries). The SDK adds everything needed to build them: compilers, MSBuild, NuGet and the dotnet CLI.'],
-        ['What do LTS and STS mean?', 'Long Term Support releases (even numbers) get 3 years of patches. Standard Term Support releases (odd numbers) get 24 months.']
-      ],
       related: ['compilation-pipeline', 'dotnet-cli', 'csharp-versions']
     },
     {
@@ -72,7 +68,6 @@ dotnet new blazor -n Shop.Web
 dotnet new classlib -n Shop.Domain
 dotnet new xunit -n Shop.Tests
 ` }],
-      qa: [['Which template creates a long-running background process with DI, configuration and logging?', 'The Worker Service template (`dotnet new worker`), built on the Generic Host and `BackgroundService`.']],
       related: ['dotnet-cli', 'hosting-program', 'blazor']
     },
     {
@@ -102,7 +97,6 @@ dotnet publish src/Shop.Api -c Release -r linux-x64 -o out
 dotnet list package --outdated --vulnerable
 ` }],
       tip: 'Since .NET 10, `dotnet new sln` creates the leaner XML-based `.slnx` format. Convert an old file with `dotnet sln migrate`.',
-      qa: [['Which command checks your NuGet dependencies for known vulnerabilities?', '`dotnet list package --vulnerable` (add `--include-transitive` to include indirect packages).']],
       related: ['sdk-style-projects', 'nuget', 'global-local-tools']
     },
     {
@@ -131,7 +125,6 @@ dotnet run hello.cs
 # or, after chmod +x hello.cs
 ./hello.cs
 ` }],
-      qa: [['How do you reference a NuGet package from a file-based app?', 'With a directive at the top of the file: `#:package Humanizer@2.14.1`.']],
       related: ['dotnet-cli', 'program-structure']
     },
     {
@@ -186,7 +179,6 @@ dotnet run hello.cs
 ` }
       ],
       tip: 'Run `dotnet build -bl` to write a binary log and open it in the MSBuild Structured Log Viewer when a build behaves strangely.',
-      qa: [['What does Central Package Management solve?', 'Version drift: every project in the repo gets the package version declared once in `Directory.Packages.props`.']],
       related: ['nuget', 'dotnet-cli', 'analyzers-editorconfig']
     },
     {
@@ -216,7 +208,6 @@ dotnet run hello.cs
 </configuration>
 ` }],
       warn: 'Check the license before adopting a package. Several popular libraries (MediatR, AutoMapper, MassTransit 9, FluentAssertions 8) moved to commercial licenses in 2025.',
-      qa: [['How does package source mapping improve security?', 'It restricts which feed may provide each package ID, so an attacker cannot publish a same-named package to a public feed and have it restored instead of your private one.']],
       related: ['sdk-style-projects', 'versioning-releasing']
     },
     {
@@ -259,7 +250,6 @@ internal sealed class TaxCalculator     // hidden from other assemblies
     internal decimal For(decimal net) => net * 0.2m;
 }
 ` }],
-      qa: [['What is the default access level of a top-level class with no modifier?', '`internal`: visible only inside its own assembly.']],
       related: ['sdk-style-projects', 'classes-objects']
     },
     {
@@ -294,10 +284,6 @@ internal sealed class TaxCalculator     // hidden from other assemblies
 </PropertyGroup>
 ` }],
       tip: 'Paste code into sharplab.io to see the IL and JIT assembly that Roslyn and RyuJIT produce. It is the quickest way to learn what the compiler does with your C#.',
-      qa: [
-        ['What is tiered compilation?', 'The JIT first compiles a method quickly with few optimisations (tier 0), then recompiles methods that are called often with full optimisations (tier 1).'],
-        ['Why might Native AOT break an app that uses reflection heavily?', 'AOT trims unused code and cannot generate code at run time, so types reached only through reflection or Reflection.Emit may be missing or unsupported.']
-      ],
       related: ['native-aot-trimming', 'what-is-dotnet', 'source-generators']
     },
     {
@@ -329,10 +315,6 @@ Console.WriteLine(c1.X); // 99, same object
 
 object boxed = s1;    // boxing allocates a copy on the heap
 ` }],
-      qa: [
-        ['What happens when you assign one struct variable to another?', 'The whole value is copied. Changing one copy does not affect the other.'],
-        ['Is it true that value types always live on the stack?', 'No. Where data lives depends on context: a struct field of a class lives on the heap, and captured or boxed values do too.']
-      ],
       related: ['boxing-allocations', 'structs-records', 'garbage-collector']
     },
     {
@@ -367,10 +349,6 @@ Console.WriteLine($"Heap size: {info.HeapSizeBytes / 1024 / 1024} MB");
 </PropertyGroup>
 ` }],
       warn: 'A static event, cache or dictionary that keeps references alive is the most common managed "memory leak". The GC cannot free what is still reachable.',
-      qa: [
-        ['Why is the .NET GC generational?', 'Most objects die young, so collecting the small gen 0 often is cheap and reclaims most garbage without scanning the whole heap.'],
-        ['What size threshold sends an allocation to the LOH?', '85,000 bytes or more.']
-      ],
       related: ['idisposable', 'array-pool-object-pool', 'diagnostics-tools', 'performance-mindset']
     },
     {
@@ -417,10 +395,6 @@ public sealed class ReportWriter : IDisposable
 }
 ` }],
       warn: 'Do not wrap `HttpClient` in `using` per request. Disposing it closes pooled connections and can exhaust sockets; use `IHttpClientFactory` or one long-lived instance.',
-      qa: [
-        ['Why does IDisposable exist if .NET has a garbage collector?', 'The GC only reclaims memory, and only at a time it chooses. Handles, sockets and connections need deterministic release, which Dispose provides.'],
-        ['When do you need a finalizer?', 'Almost never: only when directly holding an unmanaged resource. Wrap it in a SafeHandle instead, which has its own finalizer.']
-      ],
       related: ['garbage-collector', 'httpclient-factory', 'dependency-injection']
     },
     {
@@ -468,10 +442,6 @@ public sealed class InsufficientStockException(string sku, int requested)
     public string Sku { get; } = sku;
 }
 ` }],
-      qa: [
-        ['What is the difference between throw and throw ex?', '`throw;` rethrows the current exception with its original stack trace. `throw ex;` throws it again from here and loses where it originally came from.'],
-        ['What is an exception filter?', 'A `when` clause on a catch block. It runs before the stack unwinds, and the catch only executes when the condition is true.']
-      ],
       related: ['error-handling', 'result-pattern']
     }
   ]

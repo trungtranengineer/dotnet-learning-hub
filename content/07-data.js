@@ -38,7 +38,6 @@ while (await reader.ReadAsync(ct))
 // Never do this:
 // var sql = $"SELECT * FROM Users WHERE Name = '{input}'";
 ` }],
-      qa: [['What does connection pooling mean for how you write data code?', 'Opening a pooled connection is cheap, so open it just before use and dispose it promptly; disposing returns it to the pool rather than closing the socket.']],
       related: ['dapper', 'efcore-basics', 'owasp-aspnet']
     },
     {
@@ -86,7 +85,6 @@ dotnet ef migrations add InitialCreate
 dotnet ef database update
 dotnet ef migrations script --idempotent -o deploy.sql
 ` }],
-      qa: [['What does SaveChanges do with several modified entities?', 'It detects all tracked changes and writes them in a single database transaction, so they all succeed or all roll back.']],
       related: ['efcore-modeling', 'efcore-relationships', 'unit-of-work', 'repository']
     },
     {
@@ -128,7 +126,6 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
     }
 }
 ` }],
-      qa: [['Why always configure decimal precision in EF Core?', 'Without it the provider uses a default (for SQL Server decimal(18,2) with a warning), which may silently truncate values or not match business rules.']],
       related: ['efcore-basics', 'ddd-entities-value-objects']
     },
     {
@@ -165,7 +162,6 @@ var summaries = await db.Orders
 public class Post { public int Id { get; set; } public List<Tag> Tags { get; } = []; }
 public class Tag  { public int Id { get; set; } public List<Post> Posts { get; } = []; }
 ` }],
-      qa: [['What is the N+1 query problem?', 'Loading a list with one query and then running one additional query per item to load related data, so N items cause N+1 round trips.']],
       related: ['efcore-performance', 'efcore-basics']
     },
     {
@@ -209,7 +205,6 @@ private static readonly Func<ShopDb, int, CancellationToken, Task<Product?>> ByI
 builder.Services.AddDbContextPool<ShopDb>(o => o.UseNpgsql(conn).LogTo(Console.WriteLine, LogLevel.Information));
 ` }],
       warn: '`ExecuteUpdate` and `ExecuteDelete` bypass the change tracker, interceptors that rely on it, and concurrency tokens. Entities already loaded in the context will be stale.',
-      qa: [['When should you use AsNoTracking?', 'For queries whose results you will not modify and save, such as read endpoints and reports; it saves the cost of snapshotting and identity resolution.']],
       related: ['efcore-relationships', 'ienumerable-iqueryable', 'performance-mindset']
     },
     {
@@ -252,7 +247,6 @@ public async Task<IResult> UpdatePrice(int id, UpdatePrice body, ShopDb db, Canc
 
 public record UpdatePrice(decimal Price, byte[] Version);
 ` }],
-      qa: [['How does EF Core detect a concurrency conflict?', 'It adds the original concurrency token value to the UPDATE or DELETE WHERE clause; if the affected row count is zero, someone else changed the row and EF throws DbUpdateConcurrencyException.']],
       related: ['transactions', 'ddd-aggregates']
     },
     {
@@ -302,7 +296,6 @@ var top = await db.Products
 
 var everything = await db.Orders.IgnoreQueryFilters().CountAsync(ct);
 ` }],
-      qa: [['Is FromSql with an interpolated string vulnerable to SQL injection?', 'No. FromSql takes a FormattableString and turns each interpolated value into a DbParameter. FromSqlRaw with string concatenation is the risky variant.']],
       related: ['efcore-modeling', 'decorator', 'unit-of-work']
     },
     {
@@ -346,7 +339,6 @@ public sealed class OrderQueries(NpgsqlDataSource db)
 
 public sealed record OrderRow(Guid Id, decimal Total, DateTime CreatedAt, long LineCount);
 ` }],
-      qa: [['When would you choose Dapper over EF Core?', 'For read-heavy or complex SQL where you want exact control and minimal overhead, such as reporting queries, while EF Core handles writes and the domain model.']],
       related: ['ado-net', 'cqrs', 'efcore-performance']
     },
     {
@@ -380,7 +372,6 @@ await strategy.ExecuteAsync(async () =>
     await tx.CommitAsync(ct);          // both changes or neither
 });
 ` }],
-      qa: [['Why can you not use a database transaction across two microservices?', 'Each service owns its own database, and distributed transactions (2PC) are slow, fragile and often unsupported; use outbox and saga patterns for eventual consistency instead.']],
       related: ['unit-of-work', 'outbox', 'saga', 'efcore-concurrency']
     },
     {
@@ -422,7 +413,6 @@ var redis = mux.GetDatabase();
 long views = await redis.StringIncrementAsync($"views:{id}");
 await redis.SortedSetIncrementAsync("leaderboard", playerId, points);
 ` }],
-      qa: [['Why share one ConnectionMultiplexer instead of creating one per request?', 'It is designed to be long-lived and thread-safe, multiplexing many operations over a few connections; creating one per call is slow and exhausts connections.']],
       related: ['cache-aside', 'web-caching', 'memory-caching']
     },
     {
@@ -455,7 +445,6 @@ UPDATE Customers SET Email = EmailAddress WHERE Email IS NULL;
 -- Release 3 (contract): remove the old column
 ALTER TABLE Customers DROP COLUMN EmailAddress;
 ` }],
-      qa: [['What is the expand-contract approach to schema changes?', 'Add new structures first while keeping the old ones, migrate data and switch the code, then remove the old structures in a later release, so every step is backward compatible.']],
       related: ['efcore-basics', 'github-actions']
     },
     {
@@ -494,7 +483,6 @@ await customers.UpdateOneAsync(
     Builders<Customer>.Update.Push(c => c.Addresses, new Address("1 Trang Tien", "Hanoi")),
     cancellationToken: ct);
 ` }],
-      qa: [['What should drive document design in a NoSQL database?', 'The application access patterns: embed data that is read and written together, and reference data that grows unbounded or changes independently.']],
       related: ['ddd-aggregates', 'cqrs']
     }
   ]

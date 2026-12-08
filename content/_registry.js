@@ -27,7 +27,6 @@
  *   },
  *   tip: 'Pro tip', warn: 'Common pitfall',
  *   real: 'Where this shows up in .NET itself',
- *   qa: [['Question', 'Answer']],   // feeds the flashcards
  *   links: [['Title', 'https://...']],   // sources; or put them in content/links.js keyed by id
  *   related: ['other-topic-id']
  * }

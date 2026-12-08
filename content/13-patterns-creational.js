@@ -57,10 +57,6 @@ builder.Services.AddSingleton<ExchangeRateCache>();            // one instance p
 public sealed class PricingService(ExchangeRateCache rates) { /* ... */ }
 ` }],
       real: '`TimeProvider.System`, `ArrayPool<T>.Shared`, `Comparer<T>.Default` and `HttpClient` handlers in `IHttpClientFactory` are all single shared instances. In ASP.NET Core, `AddSingleton` is the idiomatic singleton.',
-      qa: [
-        ['What is the simplest thread-safe singleton in C#?', 'A static readonly field initialised inline, or a Lazy<T>; the CLR guarantees static initialisation runs once, and Lazy<T> defaults to thread-safe creation.'],
-        ['Why is a DI-registered singleton usually better than the classic pattern?', 'Consumers receive it through constructors, so the dependency is explicit and can be replaced with a fake in tests, while the container still guarantees one instance.']
-      ],
       related: ['dependency-injection', 'lazy-initialization', 'service-locator', 'flyweight']
     },
     {
@@ -124,7 +120,6 @@ builder.Services.AddSingleton<Func<string, IReportExporter>>(sp =>
     format => sp.GetRequiredKeyedService<IReportExporter>(format));
 ` }],
       real: '`DbProviderFactory.CreateConnection()`, `WebRequest.Create()` (legacy), `IHttpClientFactory.CreateClient()` and `ILoggerFactory.CreateLogger()` are factory methods. `Stream` subclasses expose factory-like `File.Open` helpers.',
-      qa: [['What is the difference between Factory Method and a simple factory function?', 'Factory Method is a polymorphic hook: subclasses or implementations override the creation step used by a larger workflow. A simple factory is one function choosing a type, usually with a switch.']],
       related: ['abstract-factory', 'template-method', 'dependency-injection']
     },
     {
@@ -188,7 +183,6 @@ builder.Services.AddSingleton<ICloudFactory>(sp =>
         : ActivatorUtilities.CreateInstance<AzureFactory>(sp));
 ` }],
       real: '`DbProviderFactory` is a textbook abstract factory: `SqlClientFactory` and `NpgsqlFactory` create matching connections, commands, parameters and adapters.',
-      qa: [['What is the main trade-off of Abstract Factory?', 'Adding a new family is easy (one new factory), but adding a new product type requires changing the factory interface and every concrete factory.']],
       related: ['factory-method', 'bridge', 'dependency-injection']
     },
     {
@@ -248,7 +242,6 @@ var email = new EmailBuilder()
     .Build();
 ` }],
       real: '`StringBuilder`, `WebApplication.CreateBuilder()` / `WebApplicationBuilder`, `HostApplicationBuilder`, `UriBuilder`, `ConfigurationBuilder`, `DbContextOptionsBuilder` and EF Core `ModelBuilder` are builders.',
-      qa: [['What problem does Builder solve compared with constructors?', 'It replaces long or telescoping constructors with readable step-by-step configuration, and validates the full combination of options before creating the (often immutable) product.']],
       related: ['test-data', 'abstract-factory', 'composite']
     },
     {
@@ -306,7 +299,6 @@ var vn = new ShippingRule("VN", 2.5m, false);
 var vnExpress = vn with { Express = true, Rate = 6m };
 ` }],
       real: '`MemberwiseClone`, record `with` expressions, `Array.Clone()` and the `DataTable.Copy()`/`Clone()` pair implement copying. The `JsonNode.DeepClone()` method (.NET 8) is a deep prototype copy.',
-      qa: [['What is the risk of using MemberwiseClone for Prototype?', 'It makes a shallow copy: reference-type fields are shared between the original and the clone, so mutating a list in one affects the other.']],
       related: ['records-immutability', 'memento', 'flyweight']
     },
     {
@@ -341,7 +333,6 @@ private readonly Lazy<Task<Config>> _config = new(() => LoadConfigAsync());
 public Task<Config> GetConfigAsync() => _config.Value;
 ` }],
       real: 'Static field initialisation, `Lazy<T>`, EF Core lazy-loading proxies, `IOptions<T>.Value` (bound on first access) and `IEnumerable<T>` iterators are all lazy.',
-      qa: [['What happens if the factory of a default Lazy<T> throws?', 'The exception is cached, and every later access to Value rethrows it; use LazyThreadSafetyMode.PublicationOnly if you want later accesses to retry.']],
       related: ['singleton', 'proxy', 'deferred-execution']
     }
   ]

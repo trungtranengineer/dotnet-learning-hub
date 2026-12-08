@@ -53,7 +53,6 @@ public sealed class PriceCalculatorTests
         Assert.Equal(expected, _sut.DiscountFor(cart));
 }
 ` }],
-      qa: [['How does xUnit isolate tests from each other?', 'It creates a new instance of the test class for every test method, so instance fields start fresh each time.']],
       related: ['test-frameworks', 'test-structure', 'tdd']
     },
     {
@@ -105,7 +104,6 @@ public class CartTests
     }
 }
 ` }],
-      qa: [['What is a key behavioural difference between NUnit and xUnit fixtures?', 'NUnit creates one fixture instance and reuses it for all tests (use SetUp to reset state); xUnit creates a new instance for every test.']],
       related: ['unit-testing-xunit']
     },
     {
@@ -141,7 +139,6 @@ public class AccountTests
 }
 ` }],
       tip: 'Coverage tells you what code ran, not whether behaviour is checked. Write tests from the business rules and acceptance criteria, then look at coverage for gaps.',
-      qa: [['Why test behaviour rather than implementation details?', 'Behaviour tests survive refactoring and fail only when something users care about breaks; implementation-detail tests break on harmless changes and give false alarms.']],
       related: ['tdd', 'unit-testing-xunit', 'mocking']
     },
     {
@@ -189,7 +186,6 @@ await sut.CheckoutAsync(cart, default);
 
 email.Verify(e => e.SendAsync("ana@example.com", It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
 ` }],
-      qa: [['What is the difference between a stub and a mock?', 'A stub provides canned answers so the code under test can run; a mock records calls so the test can verify that an expected interaction happened.']],
       related: ['test-structure', 'testing-time', 'interfaces', 'dip']
     },
     {
@@ -218,7 +214,6 @@ dto.Should().BeEquivalentTo(new { Id = order.Id, Total = 42m }, o => o.Excluding
 var act = () => order.Ship();
 act.Should().Throw<InvalidOperationException>().WithMessage("*not paid*");
 ` }],
-      qa: [['What licensing change affected FluentAssertions?', 'Starting with version 8 (January 2025) it requires a paid license for commercial use; version 7 and the AwesomeAssertions fork remain open source.']],
       related: ['unit-testing-xunit', 'nuget']
     },
     {
@@ -272,7 +267,6 @@ public sealed class OrdersApiTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 }
 ` }],
-      qa: [['Why avoid the EF Core in-memory provider for integration tests?', 'It is not a relational database: it ignores constraints, transactions and SQL translation, so tests can pass while real queries fail.']],
       related: ['testcontainers', 'test-structure', 'minimal-apis']
     },
     {
@@ -311,7 +305,6 @@ public sealed class PostgresApiFactory : WebApplicationFactory<Program>, IAsyncL
     }
 }
 ` }],
-      qa: [['What is the main benefit of Testcontainers over mocks or in-memory databases?', 'Tests run against the real database engine and version, so SQL translation, constraints and transactions behave exactly as in production.']],
       related: ['integration-tests', 'docker']
     },
     {
@@ -348,7 +341,6 @@ var customers = new Faker<Customer>()
     .RuleFor(c => c.Email, (f, c) => f.Internet.Email(c.Name))
     .Generate(100);
 ` }],
-      qa: [['What problem does the Test Data Builder pattern solve?', 'It removes noisy setup from tests: every object starts valid by default, and each test overrides only the fields relevant to its behaviour.']],
       related: ['builder', 'test-structure']
     },
     {
@@ -383,7 +375,6 @@ public class InvoiceTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 }
 ` }],
-      qa: [['When is snapshot testing a poor fit?', 'When outputs change often for legitimate reasons, or when the important behaviour is a few specific values that an explicit assertion states more clearly.']],
       related: ['integration-tests', 'source-generators']
     },
     {
@@ -426,7 +417,6 @@ public class ArchitectureTests
     }
 }
 ` }],
-      qa: [['What kind of rule is a good fit for an architecture test?', 'A dependency or convention rule from the architecture, such as the domain layer not referencing infrastructure, that would otherwise erode unnoticed.']],
       related: ['clean-architecture', 'layered-architecture']
     },
     {
@@ -454,7 +444,6 @@ public bool IsEligibleForFreeShipping(decimal total) => total >= 100m;
 [Fact]
 public void Exactly_100_gets_free_shipping() => Assert.True(_sut.IsEligibleForFreeShipping(100m));
 ` }],
-      qa: [['What does a surviving mutant tell you?', 'That the tests still pass after a behaviour change, so some behaviour (often a boundary or condition) is not actually checked by any test.']],
       related: ['code-coverage', 'test-structure']
     },
     {
@@ -504,7 +493,6 @@ public class StringJoinBenchmarks
     public string Join() => string.Join(',', _words);
 }
 ` }],
-      qa: [['Why must benchmarks run in Release mode?', 'Debug builds disable JIT optimisations, so timings do not reflect production code and comparisons can be misleading.']],
       related: ['performance-mindset', 'diagnostics-tools', 'boxing-allocations']
     },
     {
@@ -547,7 +535,6 @@ public class Pricing
         listPrice * (1 - Discounts.GetValueOrDefault(tier));
 }
 ` }],
-      qa: [['Why should you see a new test fail before making it pass?', 'It proves the test can detect the missing behaviour and fails for the expected reason; a test that passes immediately may be testing nothing.']],
       related: ['test-structure', 'unit-testing-xunit', 'code-smells']
     },
     {
@@ -586,7 +573,6 @@ public class TrialPolicyTests
     }
 }
 ` }],
-      qa: [['How do you test a method that waits 30 seconds with Task.Delay without the test taking 30 seconds?', 'Pass a TimeProvider to Task.Delay and use FakeTimeProvider in the test, advancing it by 30 seconds to complete the delay instantly.']],
       related: ['timers', 'dates-times', 'mocking']
     },
     {
@@ -608,7 +594,6 @@ dotnet test --collect:"XPlat Code Coverage" --results-directory ./coverage
 dotnet tool install -g dotnet-reportgenerator-globaltool
 reportgenerator -reports:"coverage/**/coverage.cobertura.xml" -targetdir:"coverage/report" -reporttypes:Html
 ` }],
-      qa: [['Why is high code coverage not proof of good tests?', 'Coverage only shows code executed; tests can run code without asserting its behaviour, so bugs survive. Mutation testing measures whether behaviour is actually checked.']],
       related: ['mutation-testing', 'github-actions']
     }
   ]

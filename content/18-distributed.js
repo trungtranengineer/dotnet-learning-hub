@@ -36,7 +36,6 @@ app.MapReverseProxy();       // routes: /orders/** -> ordering, /catalog/** -> c
 app.Run();
 ` }],
       real: 'YARP powers several Microsoft services and is the usual way to build a gateway in .NET; Azure API Management and Ocelot are alternatives.',
-      qa: [['What concerns typically belong in an API gateway?', 'Routing, authentication and token validation, rate limiting, TLS termination, CORS, caching, request aggregation and edge observability, but not business logic.']],
       related: ['yarp', 'backend-for-frontend', 'rate-limiting', 'service-discovery']
     },
     {
@@ -81,7 +80,6 @@ builder.Services.AddReverseProxy()
 app.MapReverseProxy().RequireAuthorization();    // SPA calls /api/* with its cookie; BFF adds the token
 ` }],
       real: 'Duende.BFF and the ASP.NET Core Blazor "BFF" samples implement this; Microsoft recommends the pattern for SPAs using OpenID Connect.',
-      qa: [['How does a BFF improve security for single-page apps?', 'It performs the OAuth flow on the server and keeps access tokens there, giving the browser only an HttpOnly secure cookie, so tokens cannot be stolen by JavaScript.']],
       related: ['api-gateway', 'authentication', 'yarp']
     },
     {
@@ -145,10 +143,6 @@ public sealed class OrderState : SagaStateMachineInstance
 }
 ` }],
       real: 'MassTransit automatonymous state machines, NServiceBus sagas, Azure Durable Functions orchestrations and Dapr Workflow are .NET saga implementations.',
-      qa: [
-        ['What is a compensating action in a saga?', 'A business operation that semantically undoes a completed step (refund a payment, release reserved stock) when a later step fails.'],
-        ['Choreography or orchestration: which makes the flow easier to see?', 'Orchestration: a central coordinator holds the process state and sequence, while choreography spreads the flow across services reacting to events.']
-      ],
       related: ['outbox', 'idempotent-consumer', 'state', 'transactions', 'messaging-libraries']
     },
     {
@@ -209,7 +203,6 @@ public sealed class OutboxRelay(IServiceScopeFactory scopes, IMessageBus bus) : 
 }
 ` }],
       real: 'MassTransit `AddEntityFrameworkOutbox`, NServiceBus Outbox, Wolverine durable outbox and DotNetCore.CAP implement the pattern for .NET.',
-      qa: [['What is the dual-write problem the outbox solves?', 'Writing to the database and publishing to a broker are two separate operations that cannot share a transaction, so a crash between them leaves the systems inconsistent.']],
       related: ['idempotent-consumer', 'saga', 'unit-of-work', 'domain-events', 'background-services']
     },
     {
@@ -255,7 +248,6 @@ app.MapPost("/payments", async ([FromHeader(Name = "Idempotency-Key")] string ke
 });
 ` }],
       real: 'MassTransit and NServiceBus offer inbox/outbox features for deduplication; Stripe\'s API popularised the `Idempotency-Key` header that many .NET APIs copy.',
-      qa: [['Why must message consumers be idempotent even with a reliable broker?', 'Brokers guarantee at-least-once delivery: after timeouts, crashes or retries the same message can be delivered again, and processing it twice must not duplicate effects.']],
       related: ['outbox', 'messaging-libraries', 'retry-backoff', 'saga']
     },
     {
@@ -301,7 +293,6 @@ public sealed class HomePageService(RecommendationsClient recs, ILogger<HomePage
 }
 ` }],
       real: 'Polly\'s circuit breaker strategy, used by Microsoft.Extensions.Http.Resilience, is the standard .NET implementation.',
-      qa: [['What happens in the half-open state of a circuit breaker?', 'After the break duration, a limited number of trial calls are allowed; if they succeed the circuit closes, if they fail it opens again.']],
       related: ['retry-backoff', 'bulkhead', 'polly-resilience', 'httpclient-factory']
     },
     {
@@ -342,7 +333,6 @@ var response = await pipeline.ExecuteAsync(async ct => await http.GetAsync("/inv
 builder.Services.AddDbContext<ShopDb>(o => o.UseSqlServer(conn, sql => sql.EnableRetryOnFailure(maxRetryCount: 5)));
 ` }],
       real: 'Polly retry strategies, `AddStandardResilienceHandler()`, EF Core `EnableRetryOnFailure` and the Azure SDK retry policies all implement backoff with jitter.',
-      qa: [['Why add jitter to exponential backoff?', 'So that many clients that failed at the same moment do not all retry at the same moments, which would create synchronised load spikes on the recovering service.']],
       related: ['circuit-breaker', 'polly-resilience', 'idempotent-consumer', 'bulkhead']
     },
     {
@@ -370,7 +360,6 @@ builder.Services.AddRateLimiter(o => o.AddConcurrencyLimiter("exports", c => { c
 app.MapGet("/exports/{id}", ExportAsync).RequireRateLimiting("exports");
 ` }],
       real: 'Polly concurrency limiter (built on System.Threading.RateLimiting), ASP.NET Core concurrency rate limiters and separate `HttpClient` handler pools per named client provide bulkhead isolation.',
-      qa: [['What failure does the Bulkhead pattern contain?', 'Resource exhaustion: a slow dependency tying up all threads or connections, which would otherwise make unrelated features fail too.']],
       related: ['circuit-breaker', 'rate-limiting', 'retry-backoff']
     },
     {
@@ -413,7 +402,6 @@ public sealed class ProductWriter(HybridCache cache, ShopDb db)
 }
 ` }],
       real: '`HybridCache.GetOrCreateAsync`, `IMemoryCache.GetOrCreateAsync` and the Azure Architecture Center\'s cache-aside guidance are the standard .NET approach.',
-      qa: [['In cache-aside, what should happen to the cache when data is updated?', 'Update the data store first, then invalidate (delete) the cache entry so the next read reloads fresh data.']],
       related: ['web-caching', 'redis-cache', 'memory-caching']
     },
     {
@@ -447,7 +435,6 @@ public sealed class ProductWriter(HybridCache cache, ShopDb db)
 }
 ` }],
       real: 'Microsoft\'s System.Web adapters and YARP-based incremental migration from ASP.NET Framework to ASP.NET Core are an official strangler-fig toolkit.',
-      qa: [['Why is the Strangler Fig approach safer than a big-bang rewrite?', 'The legacy system keeps running while features move over one at a time, so each step is small, testable, reversible and delivers value early.']],
       related: ['yarp', 'api-gateway', 'feature-flags', 'facade']
     },
     {
@@ -489,7 +476,6 @@ processor.ProcessErrorAsync += args => { logger.LogError(args.Exception, "Bus er
 await processor.StartProcessingAsync(ct);
 ` }],
       real: 'Azure.Messaging.ServiceBus, RabbitMQ.Client and Confluent.Kafka are the raw SDKs; MassTransit, Wolverine and NServiceBus add conventions on top. In-process, `Channel<T>` gives the same producer/consumer shape.',
-      qa: [['What is the difference between a queue and a topic?', 'A queue delivers each message to one consumer (work distribution); a topic delivers a copy of each message to every subscription (fan-out).']],
       related: ['messaging-libraries', 'observer', 'channels', 'idempotent-consumer', 'domain-events']
     },
     {
@@ -519,7 +505,6 @@ builder.Services.AddHttpClient<CatalogClient>(c => c.BaseAddress = new Uri("http
 // "Services": { "catalog": { "https": ["https://catalog-1:8443", "https://catalog-2:8443"] } }
 ` }],
       real: 'Microsoft.Extensions.ServiceDiscovery (used by Aspire service defaults), Kubernetes DNS, Consul and Dapr name resolution are common options for .NET services.',
-      qa: [['What does the scheme "https+http://catalog" mean in .NET service discovery?', 'Resolve the logical service name catalog, preferring HTTPS endpoints and falling back to HTTP if none are available.']],
       related: ['aspire', 'api-gateway', 'health-checks']
     },
     {
@@ -554,7 +539,6 @@ app.MapPost("/on-order-placed", (Order order) => Results.Ok())
    .WithTopic("pubsub", "order-placed");
 ` }],
       real: 'Dapr (with the Dapr .NET SDK), Istio and Linkerd sidecars, and the OpenTelemetry Collector run as sidecars next to .NET services in Kubernetes.',
-      qa: [['What is the main advantage of the sidecar pattern over a shared library?', 'The capability runs in a separate process, so it works the same for services written in any language and can be upgraded independently of the application.']],
       related: ['service-discovery', 'pub-sub', 'opentelemetry']
     },
     {
@@ -583,7 +567,6 @@ UI strategy:
   - Label lists as "updating" or poll briefly instead of assuming instant consistency
 ` }],
       real: 'Azure Cosmos DB exposes five tunable consistency levels (strong, bounded staleness, session, consistent prefix, eventual), a practical view of these trade-offs.',
-      qa: [['What does the CAP theorem say?', 'During a network partition, a distributed data system can provide either consistency (all nodes see the same latest data) or availability (every request gets a response), but not both.']],
       related: ['cqrs', 'outbox', 'ddd-aggregates', 'microservices-vs-monolith']
     }
   ]

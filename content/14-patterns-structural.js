@@ -49,7 +49,6 @@ public sealed class VendorSmsAdapter(TwilioLikeClient client, IOptions<SmsOption
 builder.Services.AddSingleton<ISmsSender, VendorSmsAdapter>();
 ` }],
       real: '`StreamReader` adapts a byte `Stream` to a text reader; `Task.FromResult` wrappers and `ReadOnlyCollection<T>` adapt one interface to another. `DbDataAdapter` is literally named after the pattern.',
-      qa: [['How does Adapter differ from Facade?', 'Adapter makes one existing interface match another interface the client expects; Facade provides a new, simpler interface over a whole subsystem.']],
       related: ['facade', 'hexagonal-architecture', 'bridge', 'decorator']
     },
     {
@@ -115,7 +114,6 @@ public sealed class Receipt(IRenderer r, Payment payment) : Document(r)
 byte[] html = new Invoice(new HtmlRenderer(), order).Render();   // 2 documents x 2 renderers, 4 classes not 4 x subclasses
 ` }],
       real: '`ILogger` (abstraction) over logging providers (implementations), and ADO.NET\'s `DbConnection` over provider-specific drivers follow the Bridge idea.',
-      qa: [['What problem does Bridge prevent?', 'A combinatorial explosion of subclasses when two dimensions vary (for example document types x output formats), by composing the two hierarchies instead of multiplying them.']],
       related: ['strategy', 'adapter', 'abstract-factory']
     },
     {
@@ -157,7 +155,6 @@ var desk = new Bundle("Home office", discount: 0.1m)
 Console.WriteLine(desk.Price);   // (300 + 150 + 25) * 0.9 = 427.5
 ` }],
       real: 'Expression trees (`Expression` nodes containing child expressions), Blazor and WPF UI trees, `IConfiguration` sections, and `CompositeChangeToken` / `CompositeFileProvider` use Composite.',
-      qa: [['What is the key benefit of Composite?', 'Clients treat single objects and groups of objects uniformly through one interface, and recursive operations work naturally over the tree.']],
       related: ['visitor', 'iterator', 'interpreter', 'decorator']
     },
     {
@@ -208,7 +205,6 @@ builder.Services.Decorate<IProductRepository, CachedProductRepository>();
 builder.Services.Decorate<IProductRepository, TimedProductRepository>();
 ` }],
       real: '`Stream` wrappers are the classic example: `GZipStream`, `CryptoStream` and `BufferedStream` wrap another `Stream`. `DelegatingHandler` chains in `HttpClient` and ASP.NET Core middleware are decorators too.',
-      qa: [['How is Decorator different from inheritance for adding behaviour?', 'Decorators wrap objects at run time and can be combined in any order and number, while subclassing fixes one combination at compile time and multiplies classes.']],
       related: ['proxy', 'chain-of-responsibility', 'scrutor', 'middleware', 'composite']
     },
     {
@@ -258,7 +254,6 @@ app.MapPost("/checkout/{cartId:guid}", async (Guid cartId, CheckoutRequest req, 
     await checkout.CheckoutAsync(cartId, req.CardToken, ct));
 ` }],
       real: '`File.ReadAllText` hides `FileStream`, `StreamReader` and encoding detection; `WebApplication.CreateBuilder` hides configuration, logging, DI and Kestrel setup; `HttpClient.GetFromJsonAsync` hides request, response and deserialization.',
-      qa: [['Does a Facade prevent clients from using the subsystem directly?', 'No. It offers a simpler entry point for common tasks; advanced clients can still use the subsystem classes when they need more control.']],
       related: ['adapter', 'mediator', 'srp']
     },
     {
@@ -298,7 +293,6 @@ for (int i = 0; i < 1_000_000; i++)
 // 1,000,000 trees but only 2 textures in memory
 ` }],
       real: 'String interning (`string.Intern`, literals in one assembly share one instance), cached instances such as `Task.CompletedTask` and the cached `Task<bool>` results for `true` and `false`, and `ArrayPool<T>` buffers apply the flyweight idea.',
-      qa: [['What is the difference between intrinsic and extrinsic state in Flyweight?', 'Intrinsic state is shared and immutable inside the flyweight; extrinsic state varies per use and is kept by the client and passed in when needed.']],
       related: ['array-pool-object-pool', 'singleton', 'prototype']
     },
     {
@@ -342,7 +336,6 @@ public sealed class LazyImage(string path) : IImage
 }
 ` }],
       real: 'EF Core lazy-loading proxies, Castle DynamicProxy (used by Moq and NSubstitute), `DispatchProxy`, gRPC and Refit generated clients (remote proxies), and WCF channels are proxies.',
-      qa: [['How does Proxy differ from Decorator if both wrap an object with the same interface?', 'The intent: a Proxy controls access to the subject (lazy creation, permissions, remoting), while a Decorator adds new behaviour and is designed to be stacked.']],
       related: ['decorator', 'lazy-initialization', 'refit', 'adapter']
     }
   ]

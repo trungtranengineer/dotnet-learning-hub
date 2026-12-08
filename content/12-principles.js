@@ -53,7 +53,6 @@ public sealed class InvoiceService(InvoiceCalculator calc, IInvoiceRepository re
     }
 }
 ` }],
-      qa: [['What does "one reason to change" mean in SRP?', 'A module should be responsible to one actor or concern, so a change requested by one group (for example finance) does not force edits to code owned by another (for example marketing).']],
       related: ['cohesion-coupling', 'ocp', 'facade']
     },
     {
@@ -98,7 +97,6 @@ public sealed class ShippingCalculator(IEnumerable<IShippingRate> rates)
 // Registration: adding a carrier = adding one line
 builder.Services.AddSingleton<IShippingRate, DroneRate>();
 ` }],
-      qa: [['How do you usually achieve the Open/Closed Principle in C#?', 'By depending on an abstraction (interface or base class) and adding new implementations, for example strategies registered in DI, instead of editing a conditional in existing code.']],
       related: ['strategy', 'decorator', 'srp']
     },
     {
@@ -143,7 +141,6 @@ public sealed class ArchiveStore : IReadableStore
 
 void Backup(IWritableStore store) => store.Save("backup.bin", data);   // only writable stores accepted
 ` }],
-      qa: [['Why is a subclass that throws NotSupportedException for an inherited method an LSP violation?', 'Code written against the base type expects the method to work; substituting the subclass changes behaviour and breaks that code, so the subtype is not truly substitutable.']],
       related: ['inheritance', 'isp', 'composition-over-inheritance']
     },
     {
@@ -186,7 +183,6 @@ public sealed class ProfilePage(IUserLookup users)   // depends only on what it 
     public string Title(int id) => users.Find(id)?.Name ?? "Unknown";
 }
 ` }],
-      qa: [['What is a sign that an interface violates ISP?', 'Implementers leave methods throwing NotImplementedException, or most consumers use only a small subset of its members.']],
       related: ['interfaces', 'lsp', 'dip']
     },
     {
@@ -232,7 +228,6 @@ public sealed class StripePaymentGateway(StripeClient stripe) : IPaymentGateway
 
 builder.Services.AddScoped<IPaymentGateway, StripePaymentGateway>();
 ` }],
-      qa: [['What is inverted in the Dependency Inversion Principle?', 'The direction of source-code dependency: instead of policy depending on details, details depend on an abstraction owned by the policy layer.']],
       related: ['dependency-injection', 'di-pattern', 'clean-architecture', 'hexagonal-architecture']
     },
     {
@@ -266,7 +261,6 @@ public static class OrderCsvExport
         "Id,Total\n" + string.Join("\n", orders.Select(o => $"{o.Id},{o.Total}"));
 }
 ` }],
-      qa: [['When is merging two similar code blocks a DRY mistake?', 'When they represent different knowledge that changes for different reasons; merging couples them so a change to one rule breaks the other.']],
       related: ['clean-code', 'srp', 'code-smells']
     },
     {
@@ -305,7 +299,6 @@ public sealed class Notifier(IEnumerable<IChannel> channels, ILogger<Notifier> l
 builder.Services.AddSingleton<IChannel, EmailChannel>();
 builder.Services.AddSingleton<IChannel, SmsChannel>();      // combine freely
 ` }],
-      qa: [['What is the fragile base class problem?', 'Changes inside a base class unexpectedly break subclasses that depend on its internal behaviour, because inheritance couples them tightly.']],
       related: ['inheritance', 'strategy', 'decorator', 'lsp']
     },
     {
@@ -345,7 +338,6 @@ public class Order
     }
 }
 ` }],
-      qa: [['What does Tell, Don\'t Ask mean?', 'Instead of querying an object\'s state and making decisions outside it, call a method that tells the object what to do, so the logic and its rules live with the data.']],
       related: ['ddd-entities-value-objects', 'cohesion-coupling']
     },
     {
@@ -385,7 +377,6 @@ Customers/
   GetCustomer.cs
   Customer.cs
 ` }],
-      qa: [['Why does organising code by feature tend to increase cohesion?', 'Code that changes together for a feature lives in one place, so a change touches one folder instead of spreading across controllers, services, repositories and DTO folders.']],
       related: ['srp', 'vertical-slice-architecture', 'modular-monolith']
     },
     {
@@ -428,7 +419,6 @@ public decimal TotalWithLoyaltyDiscount(Order order) =>
 
 private const decimal LoyaltyDiscountRate = 0.10m;
 ` }],
-      qa: [['Why avoid boolean flag parameters?', 'They hide two behaviours behind one method name and make call sites unreadable (Calc(order, true)); separate methods or an enum state the intent.']],
       related: ['code-smells', 'dry-kiss-yagni', 'analyzers-editorconfig']
     },
     {
@@ -468,7 +458,6 @@ public readonly record struct Email
 
 public void Register(Email email, PhoneNumber phone, Money credit) { }
 ` }],
-      qa: [['What is primitive obsession and how do you fix it?', 'Using primitives (strings, decimals) for domain concepts like emails or money; replace them with small value objects that validate and carry behaviour.']],
       related: ['clean-code', 'ddd-entities-value-objects', 'tdd']
     }
   ]

@@ -33,7 +33,6 @@ string html = await httpClient.GetStringAsync("https://example.com");
 var t = new Thread(() => ListenLoop()) { IsBackground = true, Name = "listener" };
 t.Start();
 ` }],
-      qa: [['What is thread-pool starvation?', 'All pool threads are blocked (often by sync-over-async code), so queued work waits while the pool slowly adds threads, making latency spike.']],
       related: ['tasks', 'async-pitfalls', 'parallelism']
     },
     {
@@ -65,7 +64,6 @@ await foreach (Task<string> done in Task.WhenEach(downloads))
 var fastest = await Task.WhenAny(QueryReplicaA(ct), QueryReplicaB(ct));
 var result = await fastest;
 ` }],
-      qa: [['Is it safe to read task.Result after await Task.WhenAll?', 'Yes. Every task has completed by then, so Result returns immediately without blocking.']],
       related: ['async-await', 'cancellation', 'parallelism']
     },
     {
@@ -105,10 +103,6 @@ public async Task<decimal> GetCartTotalAsync(Guid cartId, CancellationToken ct)
 //     }
 // }
 ` }],
-      qa: [
-        ['Does await block the current thread?', 'No. If the task is incomplete, the method returns to its caller and the thread is free; the rest of the method runs as a continuation when the task completes.'],
-        ['Where does an exception thrown inside an async Task method go?', 'It is captured in the returned Task and rethrown when the caller awaits it.']
-      ],
       related: ['tasks', 'configureawait', 'async-pitfalls']
     },
     {
@@ -148,7 +142,6 @@ catch (OperationCanceledException) when (ct.IsCancellationRequested)
     // caller cancelled: expected, nothing to report
 }
 ` }],
-      qa: [['Why is cancellation called cooperative in .NET?', 'Signalling a token does not stop any code by force. The running code must observe the token and stop itself, usually by throwing OperationCanceledException.']],
       related: ['async-await', 'background-services', 'timers']
     },
     {
@@ -184,7 +177,6 @@ private async void OnRefreshClick(object sender, RoutedEventArgs e)
 // Wait for a task to finish but ignore its exception (.NET 8)
 await backgroundTask.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 ` }],
-      qa: [['Does ConfigureAwait(false) matter in ASP.NET Core application code?', 'Not for correctness: ASP.NET Core has no SynchronizationContext. It still matters in libraries that might run under UI frameworks or legacy ASP.NET.']],
       related: ['async-await', 'async-pitfalls']
     },
     {
@@ -222,7 +214,6 @@ public sealed class PriceCache(IPriceApi api)
 
 decimal p = await cache.GetAsync("A-1", ct);   // await once, immediately
 ` }],
-      qa: [['Name a rule you must follow when consuming a ValueTask.', 'Await it only once (and do not read Result before it completes); call AsTask() if you need to await it multiple times or combine it.']],
       related: ['tasks', 'boxing-allocations']
     },
     {
@@ -257,7 +248,6 @@ await foreach (var c in client.GetAllAsync().WithCancellation(ct))
 // Minimal API streams items as they are produced
 app.MapGet("/customers", (CustomerClient client, CancellationToken ct) => client.GetAllAsync(ct));
 ` }],
-      qa: [['What attribute lets an async iterator receive a token passed through WithCancellation?', '[EnumeratorCancellation] on its CancellationToken parameter.']],
       related: ['iterators-yield', 'channels', 'cancellation']
     },
     {
@@ -292,7 +282,6 @@ Parallel.For(0, data.Length, () => 0L,
     local => Interlocked.Add(ref total, local));
 ` }],
       warn: '`Parallel.ForEach(items, async item => ...)` compiles but turns the lambda into `async void`: the loop finishes before the work does and exceptions are lost.',
-      qa: [['What is wrong with passing an async lambda to Parallel.ForEach?', 'It becomes async void: ForEach does not wait for the awaited work and cannot observe its exceptions. Use Parallel.ForEachAsync.']],
       related: ['threads-threadpool', 'locking', 'tasks']
     },
     {
@@ -342,7 +331,6 @@ public sealed class TokenProvider(IAuthApi api)
     }
 }
 ` }],
-      qa: [['Why can you not await inside a lock statement?', 'Monitor locks are thread-affine: the continuation after await may run on a different thread, which could not release the lock. The compiler forbids it; use SemaphoreSlim.WaitAsync.']],
       related: ['concurrent-collections', 'memory-model', 'singleton']
     },
     {
@@ -370,7 +358,6 @@ Parallel.ForEach(words, w => wordCounts.AddOrUpdate(w, 1, (_, old) => old + 1));
 if (!wordCounts.ContainsKey("x")) wordCounts["x"] = 0;   // race
 wordCounts.TryAdd("x", 0);                               // atomic
 ` }],
-      qa: [['Why wrap ConcurrentDictionary values in Lazy<T>?', 'GetOrAdd can invoke the value factory several times when threads race. Lazy<T> ensures the expensive creation actually runs once.']],
       related: ['locking', 'channels', 'collections']
     },
     {
@@ -414,7 +401,6 @@ builder.Services.AddSingleton(channel.Reader);
 builder.Services.AddSingleton(channel.Writer);
 builder.Services.AddHostedService<EmailWorker>();
 ` }],
-      qa: [['What is backpressure in a bounded channel?', 'When the channel is full, WriteAsync waits until consumers make room, so a fast producer slows down instead of using unbounded memory.']],
       related: ['background-services', 'async-streams', 'pub-sub']
     },
     {
@@ -456,7 +442,6 @@ public async Task<IActionResult> Create(Order o, CancellationToken ct)
     return Accepted();
 }
 ` }],
-      qa: [['Why is async void dangerous?', 'Callers cannot await it or catch its exceptions; an unhandled exception is raised on the SynchronizationContext or thread pool and usually crashes the process.']],
       related: ['async-await', 'configureawait', 'channels', 'background-services']
     },
     {
@@ -491,7 +476,6 @@ public sealed class CleanupService(TimeProvider time, ILogger<CleanupService> lo
 
 builder.Services.AddSingleton(TimeProvider.System);
 ` }],
-      qa: [['Why prefer PeriodicTimer over System.Threading.Timer in async code?', 'It is awaited in a loop, so iterations never overlap and exceptions flow through normal async code; Timer callbacks can overlap and run fire-and-forget.']],
       related: ['background-services', 'testing-time', 'background-jobs']
     },
     {
@@ -531,7 +515,6 @@ public Config GetConfig()
     return Interlocked.CompareExchange(ref _config, created, null) ?? created;
 }
 ` }],
-      qa: [['Why might a loop polling a plain bool field never stop?', 'The JIT may hoist the read out of the loop and keep the value in a register, so the other thread\'s write is never observed. Volatile.Read or a lock prevents that.']],
       related: ['locking', 'concurrent-collections']
     }
   ]

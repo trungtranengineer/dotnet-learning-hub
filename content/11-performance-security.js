@@ -48,7 +48,6 @@ await Task.WhenAll(userTask, ordersTask, pointsTask);
 var result = new List<OrderDto>(orders.Count);
 var lookup = new Dictionary<int, Product>(products.Count);
 ` }],
-      qa: [['What should you do before optimising code?', 'Define a measurable goal and profile or measure to find the actual bottleneck; optimising without data often targets code that does not matter.']],
       related: ['benchmarking', 'diagnostics-tools', 'efcore-performance', 'boxing-allocations']
     },
     {
@@ -84,7 +83,6 @@ if (buffer.TryWrite($"{orderId}:{total:F2}", out int written))
 
 ReadOnlySpan<byte> header = "Content-Type: application/json"u8;   // UTF-8 literal, no allocation
 ` }],
-      qa: [['What does SearchValues provide?', 'A precomputed, vectorised set of values for fast IndexOfAny and ContainsAny searches, reused across calls.']],
       related: ['span-memory', 'strings', 'regex']
     },
     {
@@ -120,7 +118,6 @@ foreach (var range in text.AsSpan().Split(' '))
     lookup[word] = lookup.TryGetValue(word, out int n) ? n + 1 : 1;
 }
 ` }],
-      qa: [['When is FrozenDictionary a good choice?', 'When data is built once (for example at startup) and read many times; it spends extra time at creation to make every lookup faster.']],
       related: ['collections', 'ref-structs', 'span-memory']
     },
     {
@@ -153,7 +150,6 @@ public sealed class CategoryService(IMemoryCache cache, ICategoryRepository repo
     public void Invalidate() => cache.Remove("categories:all");
 }
 ` }],
-      qa: [['Why set SizeLimit on IMemoryCache?', 'Without a limit the cache can grow until the process runs out of memory; with SizeLimit, entries must declare a size and the cache evicts entries when full.']],
       related: ['web-caching', 'cache-aside', 'redis-cache']
     },
     {
@@ -199,7 +195,6 @@ app.Use(async (ctx, next) =>
 });
 app.UseHsts();
 ` }],
-      qa: [['What is an IDOR vulnerability?', 'Insecure Direct Object Reference: the app exposes an identifier (such as /orders/123) and fails to check that the caller is allowed to access that specific object.']],
       related: ['authorization', 'secrets-management', 'ado-net', 'cors']
     },
     {
@@ -231,7 +226,6 @@ dotnet user-secrets init
 dotnet user-secrets set "Payments:ApiKey" "sk_test_123"
 dotnet user-secrets list
 ` }],
-      qa: [['Where are .NET user secrets stored?', 'In a JSON file in your user profile (outside the project folder), keyed by the project UserSecretsId, so they are never committed.']],
       related: ['configuration', 'owasp-aspnet']
     },
     {
@@ -262,7 +256,6 @@ byte[] salt = RandomNumberGenerator.GetBytes(16);
 byte[] key = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations: 600_000, HashAlgorithmName.SHA256, outputLength: 32);
 bool same = CryptographicOperations.FixedTimeEquals(key, storedKey);
 ` }],
-      qa: [['Why is SHA-256 unsuitable for password storage?', 'It is designed to be fast, so attackers can test billions of guesses per second; password hashes must be deliberately slow and salted.']],
       related: ['cryptography', 'identity-libraries']
     },
     {
@@ -299,7 +292,6 @@ static bool IsValidSignature(byte[] body, string signatureHex, byte[] secret)
 // Secure random token
 string resetToken = RandomNumberGenerator.GetHexString(64, lowercase: true);
 ` }],
-      qa: [['Why is reusing a nonce with AES-GCM dangerous?', 'Nonce reuse under the same key breaks confidentiality and lets attackers forge messages, defeating the authenticated encryption.']],
       related: ['password-hashing', 'secrets-management']
     },
     {
@@ -333,7 +325,6 @@ foreach (ValueMatch m in Patterns.IsoDate().EnumerateMatches(logLine))   // no M
 // Untrusted pattern or input: linear-time engine
 var safe = new Regex(userPattern, RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(200));
 ` }],
-      qa: [['What is ReDoS?', 'Regular-expression denial of service: crafted input triggers catastrophic backtracking so a match takes exponential time and ties up CPU.']],
       related: ['strings', 'string-performance', 'source-generators']
     }
   ]

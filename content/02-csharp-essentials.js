@@ -38,7 +38,6 @@ global using System.Text.Json;
 global using Shop.Orders;
 ` }
       ],
-      qa: [['What does ImplicitUsings do?', 'It generates global using directives for the namespaces most projects of that SDK type need, such as System, System.Collections.Generic and System.Linq.']],
       related: ['file-based-apps', 'assemblies-namespaces']
     },
     {
@@ -71,10 +70,6 @@ int safe = checked(big + 1);      // throws OverflowException
 bool ok = int.TryParse("42", out int parsed);
 ` }],
       warn: 'Never compare floating-point numbers with `==` after arithmetic. Compare with a tolerance, or use `decimal` when exact decimal values matter.',
-      qa: [
-        ['Which numeric type should you use for currency?', '`decimal`: it stores base-10 digits exactly, so 0.1 + 0.2 equals 0.3.'],
-        ['What is the difference between const and readonly?', '`const` values are baked in at compile time and must be literals. `readonly` fields are assigned at run time, once, in a declaration or constructor.']
-      ],
       related: ['value-vs-reference', 'operators-expressions']
     },
     {
@@ -109,7 +104,6 @@ if (o is string s && s.Length > 3) Console.WriteLine(s.ToUpper());
 
 throw new ArgumentNullException(nameof(customer));
 ` }],
-      qa: [['What does scores[^1] return?', 'The last element. `^n` counts from the end, so `^1` is the final item.']],
       related: ['nullable', 'types-variables']
     },
     {
@@ -151,7 +145,6 @@ string Describe(Order? order)
     return $"{order.Lines.Count} lines, total {order.Total:C}";
 }
 ` }],
-      qa: [['Why does modifying a List inside foreach throw?', 'The enumerator checks a version number; adding or removing items changes it, and the next MoveNext throws InvalidOperationException.']],
       related: ['switch-expressions', 'iterators-yield']
     },
     {
@@ -192,7 +185,6 @@ decimal ProcessingFee(Payment payment) => payment switch
     _                                 => throw new NotSupportedException(payment.GetType().Name)
 };
 ` }],
-      qa: [['What does the _ arm mean in a switch expression?', 'It is the discard pattern: it matches anything not matched by earlier arms, like default.']],
       related: ['pattern-matching', 'control-flow']
     },
     {
@@ -237,7 +229,6 @@ Swap(ref a, ref b);
 Console.WriteLine(Sum(1, 2, 3, 4));
 Console.WriteLine(Greet("Ana", shout: true));
 ` }],
-      qa: [['What is the difference between ref and out?', 'With `ref` the caller must initialise the variable and the method may read it. With `out` the method must assign it before returning.']],
       related: ['delegates-lambdas', 'span-memory']
     },
     {
@@ -289,7 +280,6 @@ public class Greeter(string name)
     public string Greet() => $"Hello, {name}";
 }
 ` }],
-      qa: [['What does a primary constructor parameter become?', 'A parameter in scope for the whole class body. The compiler captures it in a hidden field only if members use it; it is not a public property.']],
       related: ['properties', 'structs-records', 'inheritance']
     },
     {
@@ -324,7 +314,6 @@ var p = new Product { Sku = "A-100", Name = "Mug", Price = 9.5m };
 // p.Sku = "B";     // error: init-only
 // new Product { }  // error: required member Sku not set
 ` }],
-      qa: [['What does the required modifier enforce?', 'That every object initializer sets the member, checked at compile time (unless a constructor is marked SetsRequiredMembers).']],
       related: ['classes-objects', 'records-immutability']
     },
     {
@@ -367,7 +356,6 @@ Console.WriteLine(e1);              // OrderPlaced { OrderId = ..., Total = 10, 
 var e3 = e1 with { Total = 12m };   // non-destructive copy
 ` }],
       tip: 'Mark structs `readonly` when possible. It prevents accidental mutation and lets the compiler skip defensive copies.',
-      qa: [['When is a struct a poor choice?', 'When it is large (copies get expensive), mutable (copies cause confusing bugs), or frequently boxed through interfaces or object.']],
       related: ['value-vs-reference', 'records-immutability', 'ddd-entities-value-objects']
     },
     {
@@ -415,7 +403,6 @@ public sealed class SmsNotification(string phone) : Notification(phone)
 List<Notification> all = [new EmailNotification("a@b.com"), new SmsNotification("+84...")];
 foreach (var n in all) await n.SendAsync(" Your order shipped ");   // polymorphic call
 ` }],
-      qa: [['What is the difference between override and new on a method?', '`override` replaces a virtual method, so base-typed references call the new version. `new` hides it, so base-typed references still call the base version.']],
       related: ['interfaces', 'composition-over-inheritance', 'lsp']
     },
     {
@@ -459,7 +446,6 @@ public interface IParsable2<TSelf> where TSelf : IParsable2<TSelf>
     static abstract TSelf Parse(string s);                       // static abstract
 }
 ` }],
-      qa: [['What problem do default interface methods solve?', 'Adding a member to a published interface without breaking every existing implementation, because the interface can supply a default body.']],
       related: ['dip', 'isp', 'generic-math', 'mocking']
     },
     {
@@ -499,7 +485,6 @@ string csv = string.Join(",", new[] { "a", "b", "c" });
 string[] parts = "a, b ,c".Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 ` }],
       warn: 'Avoid `ToLower()` or `ToUpper()` for comparisons. It allocates, and culture rules (the Turkish dotless i) can give wrong answers. Pass a `StringComparison` instead.',
-      qa: [['Why use StringComparison.Ordinal for keys and identifiers?', 'Ordinal compares raw char values: it is fast and gives the same answer on every machine, unlike culture-sensitive comparison.']],
       related: ['string-performance', 'regex']
     },
     {
@@ -544,7 +529,6 @@ Console.WriteLine(jobs.Dequeue());                // page on-call
 IReadOnlyList<string> exposed = names;            // expose read-only views
 ` }],
       tip: 'Return `IReadOnlyList<T>` or `IReadOnlyCollection<T>` from public APIs so callers cannot mutate your internal state.',
-      qa: [['When would you choose HashSet over List?', 'When you need fast membership checks or uniqueness: Contains is O(1) for HashSet and O(n) for List.']],
       related: ['collection-performance', 'concurrent-collections', 'linq']
     },
     {
@@ -582,7 +566,6 @@ int? maybeAge = null;
 int age = maybeAge ?? 0;
 if (maybeAge.HasValue) Console.WriteLine(maybeAge.Value);
 ` }],
-      qa: [['Does enabling nullable reference types change run-time behaviour?', 'No. It only adds compile-time annotations and warnings. Null values can still arrive at run time, for example from deserialisation or callers without NRT.']],
       related: ['operators-expressions', 'null-object']
     },
     {
@@ -619,7 +602,6 @@ if (Enum.TryParse<OrderStatus>("shipped", ignoreCase: true, out var status))
 
 foreach (var s in Enum.GetValues<OrderStatus>()) Console.WriteLine(s);
 ` }],
-      qa: [['Why must flags enum values be powers of two?', 'Each value must own a separate bit so combinations can be built with OR and tested with AND without overlap.']],
       related: ['switch-expressions', 'state']
     },
     {
@@ -653,7 +635,6 @@ var (x, y) = new Point(3, 4);
 foreach (var (key, value) in new Dictionary<string, int> { ["a"] = 1 })
     Console.WriteLine($"{key}={value}");
 ` }],
-      qa: [['When should a tuple become a named type?', 'When it crosses a public API, is used in many places, or has more than two or three elements. A record gives the shape a name and documentation.']],
       related: ['structs-records', 'methods-parameters']
     },
     {
@@ -687,7 +668,6 @@ public class TrialService(TimeProvider time)
 }
 ` }],
       warn: 'Do not store local times without an offset. When clocks change for daylight saving, an hour of local timestamps repeats and becomes ambiguous.',
-      qa: [['Why prefer DateTimeOffset over DateTime for timestamps?', 'It records the offset from UTC, so the value identifies an exact instant regardless of the server time zone.']],
       related: ['timers', 'testing-time']
     },
     {
@@ -730,7 +710,6 @@ var sql = """
     """;                                                             // C# 11 raw string
 ` }],
       tip: 'The language version defaults to the one that ships with your target framework. Bump the framework rather than forcing `LangVersion`, because some features need runtime support.',
-      qa: [['Which C# version introduced records?', 'C# 9 (.NET 5). Record structs followed in C# 10.']],
       related: ['what-is-dotnet', 'modern-syntax']
     }
   ]

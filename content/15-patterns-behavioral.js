@@ -47,7 +47,6 @@ Console.WriteLine(chain.Approve(new PurchaseRequest(500_000)));  // Rejected: ne
 public record PurchaseRequest(decimal Amount);
 ` }],
       real: 'The ASP.NET Core middleware pipeline, `HttpClient` `DelegatingHandler` chains, MediatR pipeline behaviors and exception filters are chains of responsibility.',
-      qa: [['Give two variants of Chain of Responsibility.', 'One where the first handler able to process the request stops the chain (approvals), and one where every handler processes and passes it on (middleware pipelines).']],
       related: ['middleware', 'pipeline-pattern', 'decorator', 'command']
     },
     {
@@ -104,7 +103,6 @@ editor.Undo();
 Console.WriteLine(doc.Text);   // Hello world
 ` }],
       real: 'WPF and MAUI `ICommand`, MediatR and CQRS commands, Hangfire jobs (serialised method calls), and `Action` delegates queued on the thread pool are all commands.',
-      qa: [['Why does turning a request into an object enable undo?', 'The command object keeps the parameters (and any state it changed), so it can reverse its own effect later, and a stack of executed commands gives undo and redo.']],
       related: ['cqrs', 'memento', 'mediatr', 'chain-of-responsibility']
     },
     {
@@ -138,7 +136,6 @@ var ctx = new Dictionary<string, decimal> { ["cartTotal"] = 180m };
 bool qualifies = rule.Eval(ctx) == 1;   // 180 * 0.1 + 5 = 23 > 20 -> true
 ` }],
       real: 'LINQ expression trees are interpreted by query providers, `Regex` interprets a pattern language, and Razor, JSON path and the configuration binder interpret small languages.',
-      qa: [['When is Interpreter a poor choice?', 'For large or complex grammars, or performance-critical evaluation, where a parser generator or compilation to code is more maintainable and faster.']],
       related: ['composite', 'expression-trees', 'visitor', 'specification']
     },
     {
@@ -193,7 +190,6 @@ Console.WriteLine(string.Join(" > ", root.DepthFirst()));    // Electronics > Ph
 Console.WriteLine(string.Join(" > ", root.BreadthFirst()));  // Electronics > Phones > Laptops > Android
 ` }],
       real: 'Every collection implements `IEnumerable<T>`; `foreach` is the iterator client; `Directory.EnumerateFiles` and EF Core `AsAsyncEnumerable()` stream results lazily.',
-      qa: [['Which C# keyword implements the Iterator pattern for you?', 'yield return (with yield break), which makes the compiler generate an IEnumerator<T> state machine.']],
       related: ['iterators-yield', 'composite', 'async-streams']
     },
     {
@@ -246,7 +242,6 @@ room.Join(bao);
 ana.Say("Deploy is green");   // [Bao] Ana: Deploy is green
 ` }],
       real: 'MediatR\'s `ISender` and `IPublisher`, SignalR hubs (clients talk through the hub) and the WPF/MAUI messenger in CommunityToolkit.Mvvm (`WeakReferenceMessenger`) are mediators.',
-      qa: [['How does Mediator reduce coupling?', 'Colleagues depend only on the mediator rather than on each other, turning a many-to-many web of references into a hub-and-spoke structure.']],
       related: ['mediatr', 'observer', 'facade']
     },
     {
@@ -294,7 +289,6 @@ cart.Restore(history.Pop());
 Console.WriteLine(cart);              // 1 lines, coupon none
 ` }],
       real: 'EF Core\'s change tracker keeps original values (a snapshot) to detect changes and to `Reload`; `IEditableObject` in data binding supports begin, cancel and end edit; event-sourcing snapshots are mementos.',
-      qa: [['What role does the caretaker play in Memento?', 'It stores and returns mementos (for example on an undo stack) but never reads or modifies their contents, preserving the originator\'s encapsulation.']],
       related: ['command', 'prototype', 'event-sourcing']
     },
     {
@@ -344,7 +338,6 @@ using var sub = ticker.Subscribe(new PriceAlert("MSFT", 500m));
 ticker.Publish(new PriceTick("MSFT", 512.30m));   // ALERT MSFT 512.30
 ` }],
       real: 'C# `event`, `INotifyPropertyChanged` in data binding, `IObservable<T>`, `IOptionsMonitor<T>.OnChange`, `IChangeToken` and `CancellationToken.Register` are observers. SignalR pushes the idea to the browser.',
-      qa: [['Why can the Observer pattern cause memory leaks in .NET?', 'The subject holds references to observers (for example event handler delegates); if observers do not unsubscribe, they stay reachable as long as the subject lives.']],
       related: ['events', 'pub-sub', 'domain-events', 'mediator']
     },
     {
@@ -404,7 +397,6 @@ Console.WriteLine(order.Status);   // Shipped
 // order.Cancel();                 // throws: Cannot cancel an order that is Shipped.
 ` }],
       real: 'The async state machines the compiler generates, `Stream` read/write state, `Task` status, and libraries such as Stateless and MassTransit sagas (state machines) apply the pattern.',
-      qa: [['How does the State pattern differ from Strategy?', 'In State, the state objects know about each other and trigger transitions as the context changes; in Strategy, the client picks an algorithm and strategies are independent.']],
       related: ['strategy', 'saga', 'enums']
     },
     {
@@ -449,7 +441,6 @@ Func<IEnumerable<Product>, IEnumerable<Product>> sort = byPrice
     : ps => ps.OrderBy(p => p.Name);
 ` }],
       real: '`IComparer<T>` passed to `List.Sort`, `IEqualityComparer<T>` for dictionaries, `StringComparer`, LINQ key selectors, ASP.NET Core authentication handlers and EF Core value converters are strategies.',
-      qa: [['What is the simplest way to implement Strategy in C#?', 'Pass a delegate such as Func<T, TResult> (or an interface implementation) to the code that needs the algorithm, instead of switching on a type or flag inside it.']],
       related: ['ocp', 'state', 'bridge', 'template-method', 'delegates-lambdas']
     },
     {
@@ -504,7 +495,6 @@ public sealed class ProductCsvImporter(ShopDb db) : DataImporter<ProductRow>
 }
 ` }],
       real: '`BackgroundService` (you override `ExecuteAsync`), `Stream` (override `Read`/`Write`), `DbContext.OnModelCreating`, `JsonConverter<T>` and `AuthenticationHandler<T>.HandleAuthenticateAsync` are template methods.',
-      qa: [['What is a hook in the Template Method pattern?', 'A virtual step with a default (often empty) implementation that subclasses may override to extend the algorithm at a specific point.']],
       related: ['strategy', 'factory-method', 'inheritance']
     },
     {
@@ -582,7 +572,6 @@ static string ToMarkdown(DocumentNode node) => node switch
 };
 ` }],
       real: '`ExpressionVisitor` (used by LINQ providers to rewrite expression trees) and Roslyn\'s `CSharpSyntaxWalker` and `CSharpSyntaxRewriter` are visitors.',
-      qa: [['What is double dispatch in the Visitor pattern?', 'The operation chosen depends on two run-time types: element.Accept(visitor) dispatches on the element type, which then calls visitor.Visit(this), dispatching on the visitor type.']],
       related: ['composite', 'interpreter', 'expression-trees', 'pattern-matching']
     }
   ]

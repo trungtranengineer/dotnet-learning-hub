@@ -56,7 +56,6 @@ finally
   }
 }
 ` }],
-      qa: [['Why use a bootstrap logger with Serilog?', 'It captures and writes errors that happen while the host is starting, before the fully configured logger from DI and configuration exists.']],
       related: ['logging', 'opentelemetry']
     },
     {
@@ -101,7 +100,6 @@ internal partial class PaymentJson : JsonSerializerContext;
 var fast = JsonSerializer.Serialize(payment, PaymentJson.Default.Payment);
 ` }],
       warn: 'Creating `new JsonSerializerOptions()` inside a method called per request is a known performance trap. Store options in a static field or use the ones from DI.',
-      qa: [['Why should JsonSerializerOptions instances be reused?', 'Each options instance caches type metadata and converters; creating new options repeatedly rebuilds that cache and causes slowdowns and allocations.']],
       related: ['source-generators', 'native-aot-trimming']
     },
     {
@@ -153,7 +151,6 @@ builder.Services.AddMediatR(cfg =>
 app.MapPost("/orders", async (PlaceOrder cmd, ISender sender, CancellationToken ct) =>
     Results.Created($"/orders/{await sender.Send(cmd, ct)}", null));
 ` }],
-      qa: [['What is a MediatR pipeline behavior?', 'A wrapper around every request handler (like middleware) for cross-cutting concerns such as validation, logging or transactions; it calls next() to continue to the handler.']],
       related: ['mediator', 'cqrs', 'pipeline-pattern', 'vertical-slice-architecture']
     },
     {
@@ -186,7 +183,6 @@ public partial class OrderMapper
     private partial LineDto ToDto(Line line);
 }
 ` }],
-      qa: [['What is the main advantage of a source-generated mapper such as Mapperly?', 'The mapping code is generated at compile time, so mistakes surface as build errors or warnings, it runs as fast as hand-written code, and it works with Native AOT.']],
       related: ['dto-data-mapper', 'source-generators', 'adapter']
     },
     {
@@ -228,7 +224,6 @@ app.MapPost("/orders", async (CreateOrder cmd, IValidator<CreateOrder> validator
     return Results.Ok(await svc.CreateAsync(cmd, ct));
 });
 ` }],
-      qa: [['Should FluentValidation enforce domain invariants like "an order cannot be shipped before payment"?', 'No. It validates incoming data shape and simple rules; invariants about state transitions belong inside the domain model so they hold no matter how it is called.']],
       related: ['filters', 'mediatr', 'ddd-aggregates']
     },
     {
@@ -271,7 +266,6 @@ public sealed class InventoryService(ResiliencePipelineProvider<string> pipeline
         _pipeline.ExecuteAsync(async token => await api.GetStockAsync(sku, token), ct);
 }
 ` }],
-      qa: [['Why add jitter to retry delays?', 'Without jitter, many clients that failed together retry at the same moments, creating synchronized load spikes; random jitter spreads the retries out.']],
       related: ['retry-backoff', 'circuit-breaker', 'httpclient-factory', 'bulkhead']
     },
     {
@@ -323,7 +317,6 @@ public sealed class OrderPlacedConsumer(IEmailSender email) : IConsumer<OrderPla
 await publishEndpoint.Publish(new OrderPlaced(order.Id, order.Email, order.Total), ct);
 await db.SaveChangesAsync(ct);
 ` }],
-      qa: [['Why must message consumers be idempotent?', 'Brokers guarantee at-least-once delivery, so the same message can arrive more than once after retries or failures; processing it twice must not cause duplicate effects.']],
       related: ['pub-sub', 'outbox', 'idempotent-consumer', 'saga']
     },
     {
@@ -363,7 +356,6 @@ public sealed class CleanupJob(ISessionRepository sessions) : IJob
         sessions.DeleteExpiredAsync(context.CancellationToken);
 }
 ` }],
-      qa: [['When should you use Hangfire or Quartz instead of a BackgroundService?', 'When jobs need persistence across restarts, automatic retries, schedules such as cron, or coordination across multiple app instances.']],
       related: ['background-services', 'timers']
     },
     {
@@ -398,7 +390,6 @@ builder.Services.AddRefitClient<IGitHubApi>()
 var issues = await github.GetIssuesAsync("dotnet", "runtime");
 if (issues.IsSuccessStatusCode) Console.WriteLine(issues.Content!.Count);
 ` }],
-      qa: [['How does Refit integrate with IHttpClientFactory?', 'AddRefitClient returns an IHttpClientBuilder, so the generated client uses factory-managed HttpClients and can add delegating and resilience handlers.']],
       related: ['httpclient-factory', 'proxy', 'polly-resilience']
     },
     {
@@ -427,7 +418,6 @@ builder.Services.AddScoped<IProductRepository, EfProductRepository>();
 builder.Services.Decorate<IProductRepository, CachedProductRepository>();   // cache wraps EF
 builder.Services.Decorate<IProductRepository, LoggingProductRepository>();  // logging wraps cache
 ` }],
-      qa: [['What does Scrutor Decorate do?', 'It replaces an existing registration with a decorator that receives the original implementation, letting you layer behaviours such as caching or logging.']],
       related: ['decorator', 'dependency-injection']
     },
     {
@@ -465,7 +455,6 @@ app.MapPost("/orders/{id:guid}/ship", async (Guid id, OrderService svc, Cancella
             _ => Results.Problem()
         }));
 ` }],
-      qa: [['When should you return a result instead of throwing an exception?', 'For expected, recoverable business outcomes (not found, validation failed, rule violated); exceptions should signal unexpected failures and bugs.']],
       related: ['result-pattern', 'error-handling', 'exceptions']
     },
     {
@@ -518,7 +507,6 @@ app.Run();
   }
 }
 ` }],
-      qa: [['How can YARP support a strangler-fig migration?', 'Route the migrated paths to the new services and send everything else to the legacy system with a catch-all route, then move routes over one by one.']],
       related: ['api-gateway', 'strangler-fig', 'backend-for-frontend']
     },
     {
@@ -553,7 +541,6 @@ builder.Services.AddAuthorization();
 app.MapIdentityApi<IdentityUser>();      // /register, /login, /refresh, /manage/2fa ...
 app.MapGet("/me", (ClaimsPrincipal u) => u.Identity!.Name).RequireAuthorization();
 ` }],
-      qa: [['Which OAuth 2.0 flow should a single-page app or mobile app use?', 'Authorization Code with PKCE (ideally via a backend-for-frontend so tokens stay on the server).']],
       related: ['authentication', 'authorization', 'backend-for-frontend']
     },
     {
@@ -591,7 +578,6 @@ AnsiConsole.Write(new Table()
     .AddRow("MUG-1", "2")
     .AddRow("PEN-9", "10"));
 ` }],
-      qa: [['Which library would you use for time-zone-correct scheduling across countries?', 'NodaTime, which models instants, local dates and zoned times explicitly with the IANA time-zone database.']],
       related: ['dates-times', 'nuget']
     },
     {
@@ -634,7 +620,6 @@ await foreach (var update in chat.GetStreamingResponseAsync("Write a short produ
 static string GetOrderStatus(string orderId) => orderId.StartsWith("7f") ? "Shipped" : "Processing";
 public record TicketSummary(string Category, string Sentiment, string OneLine);
 ` }],
-      qa: [['What is the benefit of coding against IChatClient instead of a provider SDK directly?', 'App code and middleware (tool calling, caching, telemetry) stay the same when you switch or mix model providers, and the abstraction is easy to fake in tests.']],
       related: ['simd-vectors', 'opentelemetry']
     }
   ]

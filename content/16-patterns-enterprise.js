@@ -55,7 +55,6 @@ public sealed class CancelStaleOrders(IOrderRepository orders, IUnitOfWork uow, 
 }
 ` }],
       real: 'EF Core `DbSet<TEntity>` is itself a repository implementation; Ardalis.Specification and many Clean Architecture templates ship repository abstractions on top of it.',
-      qa: [['Why is a generic IRepository<T> over EF Core often criticised?', 'DbSet<T> already behaves like a repository and DbContext like a unit of work; a thin generic wrapper adds indirection, hides useful EF features and rarely isolates anything meaningful.']],
       related: ['unit-of-work', 'specification', 'ddd-aggregates', 'efcore-basics']
     },
     {
@@ -99,7 +98,6 @@ builder.Services.AddDbContext<ShopDb>(o => o.UseNpgsql(conn));
 builder.Services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ShopDb>());
 ` }],
       real: 'EF Core `DbContext` and its change tracker; NHibernate `ISession`; `TransactionScope` as an ambient unit of work.',
-      qa: [['Which EF Core type already implements the Unit of Work pattern?', 'DbContext: it tracks changes to entities and SaveChanges commits them together in one transaction.']],
       related: ['repository', 'transactions', 'domain-events', 'outbox']
     },
     {
@@ -160,7 +158,6 @@ var toChase = await db.Invoices.Where(spec.ToExpression()).ToListAsync(ct);   //
 bool urgent = spec.IsSatisfiedBy(invoice);                                     // same rule in memory
 ` }],
       real: 'EF Core translates the expression trees that specifications produce; the Ardalis.Specification package is a popular implementation for .NET.',
-      qa: [['Why do specifications usually expose an Expression<Func<T,bool>> rather than a Func<T,bool>?', 'An expression tree can be translated by EF Core into SQL, so the same rule filters in the database; a compiled Func could only run in memory.']],
       related: ['repository', 'expression-trees', 'interpreter']
     },
     {
@@ -202,7 +199,6 @@ builder.Services.AddScoped<ReportService>();
 var sut = new ReportService(new FakeReportRepository(), new FakeRenderer(), new FakeTimeProvider());
 ` }],
       real: 'Microsoft.Extensions.DependencyInjection underpins ASP.NET Core, the Generic Host, Blazor, MAUI, Azure Functions and Aspire. Autofac, Lamar and others plug into the same abstractions.',
-      qa: [['What is the composition root?', 'The single place near the app entry point (Program.cs) where concrete implementations are chosen and the object graph is wired; the rest of the code only depends on abstractions.']],
       related: ['dependency-injection', 'dip', 'service-locator']
     },
     {
@@ -252,7 +248,6 @@ public sealed class Worker(IServiceScopeFactory scopes) : BackgroundService
 }
 ` }],
       real: '`HttpContext.RequestServices`, `IServiceProvider` and `ActivatorUtilities` are service locators used internally by the framework, for example to create controllers and middleware.',
-      qa: [['Why is Service Locator considered an anti-pattern in application code?', 'It hides a class\'s dependencies behind a global lookup, so missing registrations fail at run time, the API lies about what the class needs, and tests must configure a container.']],
       related: ['di-pattern', 'dependency-injection', 'singleton']
     },
     {
@@ -291,7 +286,6 @@ decimal total = discount.Apply(subtotal);    // no null checks needed
 Console.WriteLine(discount.Description);
 ` }],
       real: '`NullLogger<T>.Instance`, `NullLoggerFactory`, `Stream.Null`, `TextWriter.Null`, `CancellationToken.None`, `Task.CompletedTask` and `Enumerable.Empty<T>()` are null objects.',
-      qa: [['Name a null object in the .NET libraries.', 'NullLogger.Instance, Stream.Null, TextWriter.Null, CancellationToken.None or Enumerable.Empty<T>().']],
       related: ['strategy', 'nullable', 'singleton']
     },
     {
@@ -344,7 +338,6 @@ IResult response = Ship(order, now).Match(
     fail: e => e.Code.EndsWith("NotFound") ? Results.NotFound() : Results.Problem(e.Message, statusCode: 422));
 ` }],
       real: '`TryParse` methods (`bool` plus `out` value) are a lightweight result pattern; `HttpResponseMessage.IsSuccessStatusCode` and ASP.NET Core `IResult` model outcomes as values too.',
-      qa: [['When should you prefer a Result over an exception?', 'When the failure is an expected business outcome that callers should handle (validation, not found, rule violation); exceptions are for unexpected failures.']],
       related: ['result-libraries', 'exceptions', 'error-handling', 'null-object']
     },
     {
@@ -391,7 +384,6 @@ var run = new Pipeline<ImportJob>()
 await run(new ImportJob(rows));
 ` }],
       real: 'ASP.NET Core `IApplicationBuilder` builds exactly this kind of delegate chain from `app.Use(...)` calls; MediatR behaviors, MassTransit filters and `HttpClient` handlers are pipelines.',
-      qa: [['How is the ASP.NET Core middleware pipeline built?', 'Each Use registration wraps the next delegate; at startup they are composed in reverse order into a single RequestDelegate that runs per request.']],
       related: ['middleware', 'chain-of-responsibility', 'decorator', 'mediatr']
     },
     {
@@ -433,7 +425,6 @@ app.MapGet("/customers/{id:guid}", async (Guid id, ShopDb db) =>
     await db.Customers.FindAsync(id) is { } c ? Results.Ok(c.ToResponse()) : Results.NotFound());
 ` }],
       real: 'EF Core and Dapper are data mappers; ASP.NET Core model binding fills request DTOs; gRPC and OpenAPI generate DTO classes from contracts.',
-      qa: [['Why not return EF Core entities directly from an API?', 'It exposes the database shape and sensitive fields, allows over-posting on input, can trigger lazy-loading or cycles during serialization, and couples clients to internal changes.']],
       related: ['object-mapping', 'owasp-aspnet', 'efcore-basics']
     },
     {
@@ -464,7 +455,6 @@ var orders = await db.Orders.Include(o => o.Customer)
     .ToListAsync(ct);
 ` }],
       real: 'EF Core\'s `ChangeTracker` (with `DbSet.Find` and `Local`), NHibernate\'s session cache and `System.Text.Json` reference handling (`ReferenceHandler.Preserve`) apply the idea.',
-      qa: [['Why does DbSet.FindAsync sometimes not hit the database?', 'It first checks the context\'s identity map (change tracker); if an entity with that key is already tracked, it returns that instance without a query.']],
       related: ['unit-of-work', 'efcore-performance', 'lazy-initialization']
     },
     {
@@ -507,7 +497,6 @@ modelBuilder.Entity<Order>().Property(o => o.Id).HasConversion(id => id.Value, v
 app.MapGet("/orders/{id}", (OrderId id) => $"Order {id}");
 ` }],
       real: 'The BCL uses distinct wrapper types such as `TimeSpan` instead of raw ticks, and ASP.NET Core binds any `IParsable<T>` type from route and query values.',
-      qa: [['What bug does a strongly typed ID prevent?', 'Passing the wrong kind of identifier (for example a CustomerId where an OrderId is expected), which compiles silently when both are plain Guid or int.']],
       related: ['ddd-entities-value-objects', 'code-smells', 'efcore-modeling']
     },
     {
@@ -546,7 +535,6 @@ app.MapGet("/beta/recommendations", () => Results.Ok()).WithFeatureGate("Recomme
 }
 ` }],
       real: 'Microsoft.FeatureManagement, Azure App Configuration feature flags, and the OpenFeature .NET SDK provide feature flags for .NET apps.',
-      qa: [['Why should release feature flags be removed after rollout?', 'Each flag doubles code paths to understand and test; stale flags accumulate as technical debt and can be toggled accidentally.']],
       related: ['configuration', 'strangler-fig', 'strategy']
     }
   ]

@@ -3,9 +3,6 @@
  *   #/                     home + learning path
  *   #/t/{track}            track overview
  *   #/t/{track}/{topic}    topic
- *   #/review[/{track}]     flashcards (Leitner boxes)
- *   #/quiz[/{track}]       auto-generated quiz
- *   #/saved                saved topics
  */
 (() => {
   'use strict';
@@ -13,11 +10,6 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const LEVELS = ['', 'Beginner', 'Intermediate', 'Advanced', 'Expert'];
-  const MIN = 6e4;
-  const DAY = 864e5;
-  const BOX_DAYS = [0, 1, 3, 7, 16, 35];
-  const SESSION_SIZE = 20;
-  const QUIZ_SIZE = 10;
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- storage (browser-only, never required to render) ---------- */
@@ -35,8 +27,6 @@
 
   const S = {
     learned: new Set(store.get('learned', [])),
-    saved: new Set(store.get('saved', [])),
-    cards: store.get('cards', {}),
     last: store.get('last', null),
     open: new Set(store.get('open', [])),
     examples: store.get('examples', true),
@@ -45,8 +35,6 @@
   };
   function persist() {
     store.set('learned', [...S.learned]);
-    store.set('saved', [...S.saved]);
-    store.set('cards', S.cards);
     store.set('open', [...S.open]);
   }
 
@@ -68,8 +56,6 @@
   }
   const stages = [];
   for (const t of tracks) if (!stages.includes(t.stage)) stages.push(t.stage);
-  const cards = [];
-  for (const p of topics) (p.qa || []).forEach(([q, a], i) => cards.push({ key: p.id + '#' + i, q, a, topic: p }));
   const codeCount = topics.reduce((n, p) => n + (p.code ? [].concat(p.code).length : 0) + (p.examples || []).filter(Boolean).length, 0);
   const patternCount = tracks.filter((t) => t.patterns).reduce((n, t) => n + t.topics.length, 0);
 
@@ -85,13 +71,7 @@
   const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
   const learnedIn = (t) => t.topics.reduce((n, p) => n + (S.learned.has(p.id) ? 1 : 0), 0);
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-  const shuffle = (a) => {
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
+  const rxEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const level = (l) => `<span class="lvl" data-l="${l}" title="Level: ${LEVELS[l]}"><span class="m" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${LEVELS[l]}</span>`;
   function ring(done, total) {
     const r = 19;
@@ -103,8 +83,6 @@
   const ICON = {
     check: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     x: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
-    star: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>',
-    starOn: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></svg>',
     bulb: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>',
     warn: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4l9 16H3z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.3v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     cube: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5M12 12v9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>',
@@ -137,7 +115,6 @@
   /* ---------- views ---------- */
   function viewHome() {
     const last = S.last && byId.get(S.last);
-    const due = dueCount();
     const first = topics[0];
     const cta = last
       ? `<a class="btn btn-primary" href="${topicHref(last)}">Continue with ${esc(last.title)}</a>`
@@ -172,8 +149,8 @@
       <section class="hero">
         <div>
           <h1>From C# source to machine code.</h1>
-          <p class="hero-sub"><strong>${topics.length} topics</strong> across ${tracks.length} tracks: the runtime, the language, ASP.NET Core, data access, testing, tooling and libraries, plus <strong>${patternCount} design and architecture patterns</strong>. There are ${codeCount} code samples and ${cards.length} flashcards, and your progress stays in this browser.</p>
-          <div class="btn-row">${cta}<a class="btn" href="#/review">Review flashcards${due ? ` <span class="pill">${due} due</span>` : ''}</a></div>
+          <p class="hero-sub"><strong>${topics.length} topics</strong> across ${tracks.length} tracks: the runtime, the language, ASP.NET Core, data access, testing, tooling and libraries, plus <strong>${patternCount} design and architecture patterns</strong>. There are ${codeCount} code samples, and your progress stays in this browser.</p>
+          <div class="btn-row">${cta}</div>
         </div>
         <div class="pipeline play" id="pipeline" aria-label="How C# becomes machine code">
           <div class="pipeline-cap"><span>One method, three forms</span><button class="replay" data-act="replay">Replay</button></div>
@@ -203,12 +180,6 @@
           <p>Work top to bottom, or jump to what you need. Rings fill as you mark topics learned.</p>
         </div>
         <ol class="path">${path}</ol>
-      </section>
-
-      <section class="practice-strip" aria-label="Practice">
-        <a href="#/review"><strong>Flashcards</strong><span>${cards.length} questions from every topic, scheduled so you see weak cards more often.</span></a>
-        <a href="#/quiz"><strong>Quiz</strong><span>Ten questions: name the topic or pattern from its description.</span></a>
-        <a href="#/saved"><strong>Saved topics</strong><span>${S.saved.size ? plural(S.saved.size, 'topic') + ' saved for later.' : 'Press S on any topic to keep it here.'}</span></a>
       </section>`;
   }
 
@@ -230,19 +201,17 @@
         <div class="track-progress"><div class="bar"><i style="width:${pct(done, total)}%"></i></div><span><strong>${done}</strong> of ${total} learned</span></div>
         <div class="btn-row">
           <a class="btn btn-primary" href="${topicHref(t.topics.find((p) => !S.learned.has(p.id)) || t.topics[0])}">${done ? 'Next unlearned topic' : 'Start the track'}</a>
-          <a class="btn" href="#/review/${t.id}">Flashcards</a>
-          <a class="btn" href="#/quiz/${t.id}">Quiz</a>
         </div>
       </header>
       ${filters}
       <ol class="topic-rows">${list.map((p) => topicRow(p)).join('')}</ol>`;
   }
 
-  function topicRow(p, showTrack = false) {
+  function topicRow(p) {
     return `<li><a href="${topicHref(p)}">
       <span class="tt">${esc(p.title)}</span>
-      <span class="tm">${level(p.level)}${S.learned.has(p.id) ? `<span class="learned-tag">${ICON.check} Learned</span>` : ''}${S.saved.has(p.id) ? `<span class="learned-tag">${ICON.starOn}</span>` : ''}</span>
-      <span class="ts">${showTrack ? `<em>${esc(p.track.title)}.</em> ` : ''}${md(p.summary)}</span>
+      <span class="tm">${level(p.level)}${S.learned.has(p.id) ? `<span class="learned-tag">${ICON.check} Learned</span>` : ''}</span>
+      <span class="ts">${md(p.summary)}</span>
     </a></li>`;
   }
 
@@ -303,7 +272,6 @@
     const prev = topics[p.pos - 1];
     const next = topics[p.pos + 1];
     const learned = S.learned.has(p.id);
-    const saved = S.saved.has(p.id);
     const tDone = learnedIn(t);
 
     return `<div class="topic-layout">
@@ -315,7 +283,6 @@
         <p class="lead">${md(p.summary)}</p>
         <div class="topic-actions">
           <button class="btn${learned ? ' is-on' : ''}" data-act="learn" aria-pressed="${learned}">${ICON.check}<span>${learned ? 'Learned' : 'Mark as learned'}</span></button>
-          <button class="btn${saved ? ' is-on' : ''}" data-act="save" aria-pressed="${saved}">${saved ? ICON.starOn : ICON.star}<span>${saved ? 'Saved' : 'Save for later'}</span></button>
         </div>
         ${body}
         <nav class="pager" aria-label="Previous and next topic">
@@ -329,224 +296,10 @@
         <div class="mini">
           <span>${esc(t.title)}: ${tDone} of ${t.topics.length} learned</span>
           <span><kbd>[</kbd> <kbd>]</kbd> previous, next</span>
-          <span><kbd>L</kbd> learned <kbd>S</kbd> save</span>
+          <span><kbd>L</kbd> mark as learned</span>
         </div>
       </aside>
     </div>`;
-  }
-
-  /* ----- saved ----- */
-  function viewSaved() {
-    const list = topics.filter((p) => S.saved.has(p.id));
-    return `<header class="practice-head"><h1>Saved topics</h1><p>Topics you marked to come back to. Press <kbd>S</kbd> on a topic to add or remove it.</p></header>
-      <div class="deck">${list.length
-        ? `<ol class="topic-rows">${list.map((p) => topicRow(p, true)).join('')}</ol>`
-        : `<div class="empty"><h2>Nothing saved yet</h2><p>Open any topic and choose Save for later. It will show up here.</p><div class="btn-row"><a class="btn btn-primary" href="${topicHref(topics[0])}">Open the first topic</a></div></div>`}
-      </div>`;
-  }
-
-  /* ----- flashcards ----- */
-  const R = { scope: '', queue: [], idx: 0, flipped: false, again: new Map(), reviewed: 0 };
-  const isDue = (cd, now = Date.now()) => { const st = S.cards[cd.key]; return st && st.due <= now; };
-  function dueCount() { const now = Date.now(); return cards.reduce((n, cd) => n + (isDue(cd, now) ? 1 : 0), 0); }
-
-  function scopeSelect(kind, scope) {
-    return `<select class="select" data-act="scope" data-kind="${kind}" aria-label="Choose a track">
-      <option value="">All tracks</option>
-      ${stages.map((st) => `<optgroup label="${esc(st)}">${tracks.filter((t) => t.stage === st).map((t) => `<option value="${t.id}"${t.id === scope ? ' selected' : ''}>${esc(t.title)}</option>`).join('')}</optgroup>`).join('')}
-    </select>`;
-  }
-
-  function buildSession(scope, any = false) {
-    const pool = cards.filter((cd) => !scope || cd.topic.track.id === scope);
-    const now = Date.now();
-    let queue;
-    if (any) queue = shuffle(pool.slice());
-    else {
-      const due = pool.filter((cd) => isDue(cd, now)).sort((a, b) => S.cards[a.key].due - S.cards[b.key].due);
-      const fresh = shuffle(pool.filter((cd) => !S.cards[cd.key]));
-      queue = due.concat(fresh);
-    }
-    Object.assign(R, { scope, queue: queue.slice(0, SESSION_SIZE), idx: 0, flipped: false, again: new Map(), reviewed: 0 });
-  }
-
-  function viewReview(scope = '') {
-    if (scope && !tracks.some((t) => t.id === scope)) scope = '';
-    buildSession(scope);
-    const pool = cards.filter((cd) => !scope || cd.topic.track.id === scope);
-    const now = Date.now();
-    const due = pool.filter((cd) => isDue(cd, now)).length;
-    const fresh = pool.filter((cd) => !S.cards[cd.key]).length;
-    const strong = pool.filter((cd) => (S.cards[cd.key] || {}).box >= 3).length;
-    return `<header class="practice-head">
-        <h1>Flashcards</h1>
-        <p>Answer in your head, flip the card, then grade yourself. Cards you find easy come back less often.</p>
-        <div class="practice-bar">${scopeSelect('review', scope)}
-          <div class="stats"><span><b>${due}</b> due</span><span><b>${fresh}</b> new</span><span><b>${strong}</b> of ${pool.length} known well</span></div>
-        </div>
-      </header>
-      <div class="deck" id="deck"></div>`;
-  }
-
-  function renderDeck() {
-    const deck = $('#deck');
-    if (!deck) return;
-    if (R.idx >= R.queue.length) {
-      const finished = R.reviewed > 0;
-      deck.innerHTML = `<div class="empty">
-        <h2>${finished ? 'Session complete' : 'No cards due'}</h2>
-        <p>${finished ? `You reviewed ${plural(R.reviewed, 'card')}. Cards you graded Again come back first next time.` : 'Every card in this set is scheduled for later. Come back tomorrow, or study a random set now.'}</p>
-        <div class="btn-row"><button class="btn btn-primary" data-act="study-any">Study ${SESSION_SIZE} random cards</button><a class="btn" href="#/quiz${R.scope ? '/' + R.scope : ''}">Take a quiz</a></div>
-      </div>`;
-      return;
-    }
-    const cd = R.queue[R.idx];
-    const st = S.cards[cd.key];
-    deck.innerHTML = `
-      <div class="deck-progress"><span>${R.idx + 1} / ${R.queue.length}</span><div class="bar"><i style="width:${pct(R.idx, R.queue.length)}%"></i></div><span>${st ? 'Review' : 'New'}</span></div>
-      <div class="card-scene">
-        <div class="card${R.flipped ? ' flipped' : ''}" data-act="flip" role="button" tabindex="0" aria-label="${R.flipped ? 'Answer shown' : 'Show answer'}">
-          <div class="card-face front" aria-hidden="${R.flipped}">
-            <p class="q">${md(cd.q)}</p>
-            <div class="src"><span>${esc(cd.topic.track.title)}: ${esc(cd.topic.title)}</span><span class="hint">Press <kbd>Space</kbd> or click to flip</span></div>
-          </div>
-          <div class="card-face back" aria-hidden="${!R.flipped}">
-            <p class="hint">${md(cd.q)}</p>
-            <p class="a">${md(cd.a)}</p>
-            <div class="src"><a href="${topicHref(cd.topic)}">Open ${esc(cd.topic.title)}</a>${level(cd.topic.level)}</div>
-          </div>
-        </div>
-      </div>
-      <div class="grades"${R.flipped ? '' : ' hidden'}>
-        <button class="again" data-act="grade" data-g="1">Again<small>1, back in this session</small></button>
-        <button class="good" data-act="grade" data-g="2">Good<small>2, a little later</small></button>
-        <button class="easy" data-act="grade" data-g="3">Easy<small>3, much later</small></button>
-      </div>`;
-  }
-
-  function flip() {
-    if (CUR.kind !== 'review' || R.idx >= R.queue.length) return;
-    R.flipped = !R.flipped;
-    const card = $('.card');
-    if (card) {
-      card.classList.toggle('flipped', R.flipped);
-      $('.card-face.front').setAttribute('aria-hidden', String(R.flipped));
-      $('.card-face.back').setAttribute('aria-hidden', String(!R.flipped));
-    }
-    const g = $('.grades');
-    if (g) g.hidden = !R.flipped;
-  }
-
-  function grade(g) {
-    if (CUR.kind !== 'review' || !R.flipped || R.idx >= R.queue.length) return;
-    const cd = R.queue[R.idx];
-    const st = S.cards[cd.key] || { box: 0, due: 0 };
-    if (g === 1) {
-      st.box = 0;
-      st.due = Date.now() + 10 * MIN;
-      const n = (R.again.get(cd.key) || 0) + 1;
-      R.again.set(cd.key, n);
-      if (n <= 2) R.queue.push(cd);
-    } else {
-      st.box = Math.min(BOX_DAYS.length - 1, st.box + (g === 3 ? 2 : 1));
-      st.due = Date.now() + BOX_DAYS[st.box] * DAY;
-    }
-    S.cards[cd.key] = st;
-    R.reviewed++;
-    R.idx++;
-    R.flipped = false;
-    persist();
-    renderDeck();
-    updateChrome();
-  }
-
-  /* ----- quiz ----- */
-  const Q = { scope: '', items: [], idx: 0, score: 0, picked: null };
-  const STOP = new Set('and with the from into for of vs in on to a an your how what why when its are is c# .net net basics essentials'.split(' '));
-  const rxEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  function masked(p) {
-    let html = md(p.summary);
-    const terms = new Set([p.title, p.title.replace(/\s*\(.*?\)\s*/g, ' ').trim()]);
-    p.title.split(/[\s,/()]+/).forEach((w) => { if (w.length >= 3 && !STOP.has(w.toLowerCase())) terms.add(w); });
-    const list = [...terms].filter(Boolean).sort((a, b) => b.length - a.length).map((w) => esc(w));
-    if (!list.length) return html;
-    const re = new RegExp(list.map(rxEsc).join('|'), 'gi');
-    return html.split(/(<[^>]+>)/).map((part) => (part.startsWith('<') ? part : part.replace(re, '<span class="mask" role="img" aria-label="hidden"></span>'))).join('');
-  }
-
-  function buildQuiz(scope) {
-    const pool = topics.filter((p) => !scope || p.track.id === scope);
-    const picks = shuffle(pool.slice()).slice(0, Math.min(QUIZ_SIZE, pool.length));
-    Q.items = picks.map((p) => {
-      let others = p.track.topics.filter((o) => o !== p);
-      if (others.length < 3) others = others.concat(topics.filter((o) => o.track.stage === p.track.stage && o !== p && !others.includes(o)));
-      const options = shuffle([p].concat(shuffle(others.slice()).slice(0, 3)));
-      return { p, options };
-    });
-    Object.assign(Q, { scope, idx: 0, score: 0, picked: null, missed: [] });
-  }
-
-  function viewQuiz(scope = '') {
-    if (scope && !tracks.some((t) => t.id === scope)) scope = '';
-    buildQuiz(scope);
-    return `<header class="practice-head">
-        <h1>Quiz</h1>
-        <p>Each question shows a description with the name hidden. Pick the topic it describes.</p>
-        <div class="practice-bar">${scopeSelect('quiz', scope)}</div>
-      </header>
-      <div class="deck" id="quiz"></div>`;
-  }
-
-  function renderQuiz() {
-    const box = $('#quiz');
-    if (!box) return;
-    if (Q.idx >= Q.items.length) {
-      const total = Q.items.length;
-      const ratio = total ? Q.score / total : 0;
-      const verdict = ratio === 1 ? 'A perfect round.' : ratio >= 0.7 ? 'Solid. Review the ones you missed and try again.' : 'Worth another pass. The topics you missed are listed below.';
-      box.innerHTML = `<div class="empty score">
-        <div class="big">${Q.score}<small> / ${total}</small></div>
-        <p>${verdict}</p>
-        <div class="btn-row"><button class="btn btn-primary" data-act="quiz-again">Start another round</button><a class="btn" href="#/review${Q.scope ? '/' + Q.scope : ''}">Review flashcards</a></div>
-        ${Q.missed.length ? `<ul class="missed">${Q.missed.map((p) => `<li><a href="${topicHref(p)}">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}
-      </div>`;
-      if (ratio === 1 && total >= 5) confetti();
-      return;
-    }
-    const it = Q.items[Q.idx];
-    const answered = Q.picked !== null;
-    const ask = it.p.track.patterns ? 'Which pattern or principle is this?' : 'Which topic does this describe?';
-    box.innerHTML = `
-      <div class="deck-progress"><span>Question ${Q.idx + 1} of ${Q.items.length}</span><div class="bar"><i style="width:${pct(Q.idx, Q.items.length)}%"></i></div><span>${Q.score} correct</span></div>
-      <div class="quiz-prompt"><p class="ask">${ask}</p><p class="body">${masked(it.p)}</p></div>
-      <div class="choices">${it.options.map((o, i) => {
-        let cls = '';
-        if (answered && o === it.p) cls = ' right';
-        else if (answered && i === Q.picked) cls = ' wrong';
-        return `<button class="choice${cls}" data-act="pick" data-i="${i}"${answered ? ' disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o.title)}<br><small style="font-weight:400;color:var(--faint)">${esc(o.track.title)}</small></span></button>`;
-      }).join('')}</div>
-      <div class="quiz-foot">
-        <p>${answered ? (it.options[Q.picked] === it.p ? 'Correct.' : `The answer is ${esc(it.p.title)}.`) + ` <a href="${topicHref(it.p)}">Read the topic</a>` : 'Press 1 to 4 to answer.'}</p>
-        ${answered ? `<button class="btn btn-primary" data-act="quiz-next">${Q.idx + 1 < Q.items.length ? 'Next question' : 'See my score'}</button>` : ''}
-      </div>`;
-    if (answered) $('[data-act="quiz-next"]', box).focus({ preventScroll: true });
-  }
-
-  function pick(i) {
-    if (CUR.kind !== 'quiz' || Q.picked !== null || Q.idx >= Q.items.length) return;
-    const it = Q.items[Q.idx];
-    if (i < 0 || i >= it.options.length) return;
-    Q.picked = i;
-    if (it.options[i] === it.p) Q.score++;
-    else Q.missed.push(it.p);
-    renderQuiz();
-  }
-  function quizNext() {
-    if (CUR.kind !== 'quiz' || Q.picked === null) return;
-    Q.idx++;
-    Q.picked = null;
-    renderQuiz();
   }
 
   function viewMissing() {
@@ -574,7 +327,6 @@
 
   function markActive() {
     $$('.tree a.active, .tree-head.active').forEach((a) => a.classList.remove('active'));
-    $$('.top-links a').forEach((a) => a.classList.toggle('active', a.dataset.nav === CUR.kind));
     let t = null;
     if (CUR.kind === 'topic') {
       const a = $(`.tree a[data-id="${CUR.data.id}"]`);
@@ -605,8 +357,6 @@
   function updateChrome() {
     const n = S.learned.size;
     $('#overall').innerHTML = `<div class="overall-row"><span>Your progress</span><span><strong>${n}</strong> of ${topics.length} learned</span></div><div class="bar"><i style="width:${pct(n, topics.length)}%"></i></div>`;
-    const due = dueCount();
-    $('#due-pill').textContent = due ? String(due) : '';
   }
 
   /* ---------- router ---------- */
@@ -625,8 +375,6 @@
     if (data && kind === 'track') revealInTree(data);
     if (spy) { spy.disconnect(); spy = null; }
     if (kind === 'topic') setupSpy();
-    if (kind === 'review') renderDeck();
-    if (kind === 'quiz') renderQuiz();
     if (!firstRender) main.focus({ preventScroll: true });
     firstRender = false;
     onScroll();
@@ -646,9 +394,6 @@
       if (p && p.track === t) return show(viewTopic(p), 'topic', p, p.title);
       return show(viewMissing(), 'missing');
     }
-    if (a === 'review') return show(viewReview(b), 'review', null, 'Flashcards');
-    if (a === 'quiz') return show(viewQuiz(b), 'quiz', null, 'Quiz');
-    if (a === 'saved') return show(viewSaved(), 'saved', null, 'Saved topics');
     return show(viewMissing(), 'missing');
   }
 
@@ -684,21 +429,6 @@
       toast(`Track complete: ${p.track.title}`);
       confetti();
     } else toast(on ? 'Marked as learned' : 'Removed from learned');
-  }
-
-  function toggleSave() {
-    if (CUR.kind !== 'topic') return;
-    const p = CUR.data;
-    const on = !S.saved.has(p.id);
-    if (on) S.saved.add(p.id); else S.saved.delete(p.id);
-    persist();
-    const btn = $('[data-act="save"]');
-    if (btn) {
-      btn.classList.toggle('is-on', on);
-      btn.setAttribute('aria-pressed', String(on));
-      btn.innerHTML = `${on ? ICON.starOn : ICON.star}<span>${on ? 'Saved' : 'Save for later'}</span>`;
-    }
-    toast(on ? 'Saved for later' : 'Removed from saved');
   }
 
   function step(dir) {
@@ -795,10 +525,8 @@
   function closeHelp() { $('#help').hidden = true; }
 
   function resetProgress() {
-    if (!window.confirm('Reset all progress, saved topics and flashcard schedules in this browser?')) return;
+    if (!window.confirm('Reset your learning progress in this browser?')) return;
     S.learned.clear();
-    S.saved.clear();
-    S.cards = {};
     S.last = null;
     store.set('last', null);
     persist();
@@ -849,14 +577,8 @@
       const last = S.last && byId.get(S.last);
       const jump = [];
       if (last) jump.push({ href: topicHref(last), title: last.title, sub: 'Continue where you left off', right: level(last.level) });
-      topics.filter((p) => S.saved.has(p.id) && p !== last).slice(0, 4).forEach((p) => jump.push({ href: topicHref(p), title: p.title, sub: 'Saved, ' + p.track.title, right: level(p.level) }));
       if (jump.length) groups.push(['Jump back in', jump]);
       groups.push(['Tracks', tracks.map((t) => ({ href: trackHref(t), title: t.title, sub: `${t.stage}, ${plural(t.topics.length, 'topic')}`, right: `<span class="chip">${learnedIn(t)}/${t.topics.length}</span>` }))]);
-      groups.push(['Practice', [
-        { href: '#/review', title: 'Flashcards', sub: `${dueCount()} due now` },
-        { href: '#/quiz', title: 'Quiz', sub: 'Ten questions across all tracks' },
-        { href: '#/saved', title: 'Saved topics', sub: plural(S.saved.size, 'topic') }
-      ]]);
     } else {
       const ts = tracks.filter((t) => t.title.toLowerCase().includes(q.toLowerCase()));
       if (ts.length) groups.push(['Tracks', ts.map((t) => ({ href: trackHref(t), title: t.title, html: hilite(t.title, q), sub: plural(t.topics.length, 'topic') }))]);
@@ -910,7 +632,6 @@
     const act = el.dataset.act;
     switch (act) {
       case 'learn': toggleLearn(); break;
-      case 'save': toggleSave(); break;
       case 'copy': copyCode(el); break;
       case 'examples': {
         S.examples = el.getAttribute('aria-checked') !== 'true';
@@ -937,12 +658,6 @@
         if (target) target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
         break;
       }
-      case 'flip': if (!e.target.closest('a')) flip(); break;
-      case 'grade': grade(Number(el.dataset.g)); break;
-      case 'study-any': buildSession(R.scope, true); renderDeck(); break;
-      case 'pick': pick(Number(el.dataset.i)); break;
-      case 'quiz-next': quizNext(); break;
-      case 'quiz-again': buildQuiz(Q.scope); renderQuiz(); break;
       case 'palette': openPalette(); break;
       case 'theme': toggleTheme(); break;
       case 'help': openHelp(); break;
@@ -960,13 +675,6 @@
       }
       default: break;
     }
-  });
-
-  document.addEventListener('change', (e) => {
-    const el = e.target.closest('[data-act="scope"]');
-    if (!el) return;
-    const base = el.dataset.kind === 'review' ? '#/review' : '#/quiz';
-    location.hash = el.value ? `${base}/${el.value}` : base;
   });
 
   $('#palette').addEventListener('click', (e) => { if (e.target.id === 'palette') closePalette(); });
@@ -1014,19 +722,6 @@
       case '[': step(-1); break;
       case ']': step(1); break;
       case 'l': case 'L': toggleLearn(); break;
-      case 's': case 'S': toggleSave(); break;
-      case ' ':
-        if (CUR.kind === 'review' && (!document.activeElement || !/^(BUTTON|A)$/.test(document.activeElement.tagName) || document.activeElement.classList.contains('card'))) { e.preventDefault(); flip(); }
-        break;
-      case 'Enter':
-        if (CUR.kind === 'review' && document.activeElement && document.activeElement.classList.contains('card')) { e.preventDefault(); flip(); }
-        break;
-      case '1': case '2': case '3': case '4': {
-        const n = Number(key);
-        if (CUR.kind === 'review' && n <= 3) grade(n);
-        if (CUR.kind === 'quiz') pick(n - 1);
-        break;
-      }
       default: break;
     }
   });

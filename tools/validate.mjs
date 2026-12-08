@@ -55,7 +55,6 @@ const DN = ctx.DN;
 const ids = new Map();
 const LEVELS = [1, 2, 3, 4];
 let codeCount = 0;
-let qaCount = 0;
 let linkCount = 0;
 let exampleCount = 0;
 let detailWords = 0;
@@ -91,11 +90,6 @@ for (const t of DN.tracks) {
     checkMd(`${w} summary`, p.summary);
     for (const key of ['points', 'use', 'avoid']) (p[key] || []).forEach((x, i) => checkMd(`${w} ${key}[${i}]`, x));
     for (const key of ['tip', 'warn', 'real']) if (p[key] !== undefined) checkMd(`${w} ${key}`, p[key]);
-    (p.qa || []).forEach((qa, i) => {
-      if (!Array.isArray(qa) || qa.length !== 2) errors.push(`${w} qa[${i}]: must be [question, answer]`);
-      else { checkMd(`${w} qa[${i}] q`, qa[0]); checkMd(`${w} qa[${i}] a`, qa[1]); qaCount++; }
-    });
-    if (!p.qa || !p.qa.length) warnings.push(`${w}: no flashcards (qa)`);
     if (!p.code) warnings.push(`${w}: no code sample`);
     const links = p.links || (DN.links || {})[p.id];
     if (!links || !links.length) errors.push(`${w}: no sources (add links in content/links.js)`);
@@ -145,7 +139,7 @@ for (const t of DN.tracks) for (const p of t.topics) for (const r of p.related |
 }
 
 const topics = DN.tracks.reduce((n, t) => n + t.topics.length, 0);
-console.log(`Tracks: ${DN.tracks.length}  Topics: ${topics}  Code samples: ${codeCount} (${exampleCount} key-point examples)  Flashcards: ${qaCount}  Sources: ${linkCount}  In-depth words: ${detailWords}`);
+console.log(`Tracks: ${DN.tracks.length}  Topics: ${topics}  Code samples: ${codeCount} (${exampleCount} key-point examples)  Sources: ${linkCount}  In-depth words: ${detailWords}`);
 for (const t of DN.tracks) console.log(`  ${t.stage.padEnd(22)} ${t.title.padEnd(32)} ${t.topics.length}`);
 if (warnings.length) { console.log(`\nWarnings (${warnings.length}):`); warnings.forEach((x) => console.log('  - ' + x)); }
 if (errors.length) { console.log(`\nErrors (${errors.length}):`); errors.forEach((x) => console.log('  x ' + x)); process.exit(1); }

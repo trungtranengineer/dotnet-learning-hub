@@ -44,10 +44,6 @@ var r = Result<int>.Ok(42);
 var bigger = Max(3, 7);           // T inferred as int
 var later = Max("apple", "pear");  // T inferred as string
 ` }],
-      qa: [
-        ['Why is List<int> faster than ArrayList for integers?', 'List<int> stores ints directly with specialised code; ArrayList stores object, so every int is boxed and unboxed.'],
-        ['What does the where T : new() constraint allow?', 'Calling `new T()` inside the generic code, because T must have a public parameterless constructor.']
-      ],
       related: ['variance', 'generic-math', 'boxing-allocations']
     },
     {
@@ -84,7 +80,6 @@ public record Payment(decimal Amount);
 public record CardPayment(decimal Amount, string Network) : Payment(Amount);
 ` }],
       tip: 'Remember it by direction: `out` means T only comes out of the API (return values), `in` means T only goes in (parameters).',
-      qa: [['Why is List<T> invariant while IEnumerable<T> is covariant?', 'List<T> accepts T as input (Add), so treating List<string> as List<object> would allow adding non-strings. IEnumerable<T> only returns T, so it is safe.']],
       related: ['generics', 'delegates-lambdas']
     },
     {
@@ -126,10 +121,6 @@ static int Fibonacci(int n)
 var greet = (string name = "friend") => $"Hi {name}";   // C# 12 default parameter
 ` }],
       warn: 'Capturing a loop variable in a `for` loop shares one variable across all lambdas. `foreach` creates a fresh variable each iteration since C# 5, but `for` does not.',
-      qa: [
-        ['What is a closure?', 'A lambda or local function that captures variables from its enclosing scope. The compiler hoists those variables into a hidden class so they outlive the method.'],
-        ['What is the difference between Func and Action?', 'Func delegates return a value (the last type argument). Action delegates return void.']
-      ],
       related: ['events', 'linq', 'strategy']
     },
     {
@@ -177,7 +168,6 @@ mug.PriceChanged += handler;
 mug.Price = 9.99m;
 mug.PriceChanged -= handler;   // unsubscribe when done
 ` }],
-      qa: [['Why can an event subscription cause a memory leak?', 'The publisher holds a delegate referencing the subscriber. If the publisher lives longer, the subscriber cannot be collected until it unsubscribes.']],
       related: ['observer', 'delegates-lambdas']
     },
     {
@@ -217,10 +207,6 @@ var withNames =
     select new { o.Id, c.Name, o.Total };
 ` }],
       tip: 'Read a LINQ chain top to bottom as a pipeline: filter early (`Where`) and project late (`Select`) to keep each step cheap.',
-      qa: [
-        ['What is the difference between First and Single?', 'First returns the first match and ignores the rest. Single requires exactly one match and throws if there are none or several.'],
-        ['Why prefer Any() over Count() > 0?', 'Any stops at the first element, while Count may enumerate the whole sequence.']
-      ],
       related: ['deferred-execution', 'ienumerable-iqueryable', 'iterators-yield']
     },
     {
@@ -260,7 +246,6 @@ checking 4
 4
 ` }],
       warn: 'Returning an `IEnumerable<T>` built on a `DbContext` or open file from a method is a trap: by the time the caller enumerates, the context may be disposed.',
-      qa: [['When does a LINQ query built with Where and Select actually run?', 'When it is enumerated: by foreach, ToList, ToArray, Count, First, Any and other operators that need results.']],
       related: ['linq', 'iterators-yield', 'ienumerable-iqueryable']
     },
     {
@@ -291,7 +276,6 @@ var slow = db.Orders.ToList().Where(o => o.Total > 100);
 Expression<Func<Order, bool>> expr = o => o.Total > 100;  // data: can be translated
 Func<Order, bool> func = o => o.Total > 100;              // code: runs in memory
 ` }],
-      qa: [['What is the practical difference between IQueryable and IEnumerable?', 'IQueryable builds an expression tree that a provider translates (for example to SQL) and runs remotely. IEnumerable runs the operators in memory.']],
       related: ['expression-trees', 'efcore-performance', 'linq']
     },
     {
@@ -335,7 +319,6 @@ public static IEnumerable<string> ReadLines(string path)
     }
 }
 ` }],
-      qa: [['Why might an argument check in an iterator method not throw when you call it?', 'Iterator bodies run lazily. The check only executes when enumeration starts, unless you move it to a non-iterator wrapper method.']],
       related: ['deferred-execution', 'async-streams', 'iterator']
     },
     {
@@ -374,7 +357,6 @@ public static class EnumerableExtensions
 int[] none = [];
 bool empty = none.IsEmpty;                 // extension property
 ` }],
-      qa: [['If a type has an instance method and an extension method with the same signature, which is called?', 'The instance method. Extension methods are only considered when no applicable instance method exists.']],
       related: ['linq', 'decorator']
     },
     {
@@ -414,7 +396,6 @@ if (input is not (null or ""))
 
 public record Point(int X, int Y);
 ` }],
-      qa: [['What does the list pattern [var first, .., var last] match?', 'Any list or array with at least two elements, binding the first and last elements; `..` matches any number of elements in between.']],
       related: ['switch-expressions', 'records-immutability']
     },
     {
@@ -450,7 +431,6 @@ Console.WriteLine(price == new Money(10m, "USD")); // True
 var tags = ImmutableArray.Create("new", "sale");
 var more = tags.Add("clearance");               // tags is unchanged
 ` }],
-      qa: [['Is a with expression a deep copy?', 'No. It copies property values, so reference-type properties such as lists still point at the same objects.']],
       related: ['structs-records', 'ddd-entities-value-objects', 'prototype']
     },
     {
@@ -486,7 +466,6 @@ Console.WriteLine(set.Contains(new Sku("ABC-1")));   // True
 // Custom comparer when you cannot change the type
 var byEmail = new Dictionary<string, User>(StringComparer.OrdinalIgnoreCase);
 ` }],
-      qa: [['What breaks if Equals is overridden but GetHashCode is not?', 'Hash-based collections: equal objects may land in different buckets, so Dictionary and HashSet lookups fail to find them.']],
       related: ['records-immutability', 'collections', 'operator-overloading']
     },
     {
@@ -523,7 +502,6 @@ public readonly record struct Money(decimal Amount, string Currency) : IComparab
 var total = new Money(10, "EUR") + new Money(5, "EUR") * 2;          // 20 EUR
 decimal raw = (decimal)total;
 ` }],
-      qa: [['When should a conversion operator be explicit rather than implicit?', 'When the conversion can lose information or throw, so the caller must state it on purpose with a cast.']],
       related: ['equality', 'generic-math']
     },
     {
@@ -564,7 +542,6 @@ public static string Describe(object obj)
 Console.WriteLine(Describe(new Customer("Ana", "4111111111111111")));
 // Name=Ana, CardNumber=****************
 ` }],
-      qa: [['Why is reflection a problem for Native AOT?', 'AOT trims code that is not statically referenced and cannot generate code at run time, so members accessed only via reflection may be removed.']],
       related: ['source-generators', 'native-aot-trimming', 'expression-trees']
     },
     {
@@ -603,7 +580,6 @@ Point origin = (0, 0);
 
 file sealed class InternalHelper { }            // only this file can see it
 ` }],
-      qa: [['What does [..a, ..b] do in a collection expression?', 'It spreads the elements of a and b into the new collection, concatenating them.']],
       related: ['csharp-versions', 'classes-objects']
     }
   ]

@@ -2,7 +2,7 @@
 
 A static study site for learning and reviewing .NET, from the first line of C# to the runtime internals, plus every classic design pattern and the architecture patterns used in modern .NET systems.
 
-**234 topics · 18 tracks · 1,335 code samples (1,053 of them key-point examples) · about 62,000 words of in-depth explanation · 249 flashcards · 498 source links**, written against **.NET 10 / C# 14** (December 2026).
+**234 topics · 18 tracks · 1,335 code samples (1,053 of them key-point examples) · about 62,000 words of in-depth explanation · 498 source links**, written against **.NET 10 / C# 14** (December 2026).
 
 ## What's inside
 
@@ -22,9 +22,7 @@ Every topic has a level (Beginner to Expert), an **In depth** explanation that b
 
 - **Learning path** home page with progress rings per track and stage
 - **Command palette** (`⌘K`, `Ctrl K` or `/`) to search topics, tags and tracks
-- **Flashcards** built from each topic's review questions (kept out of the topic pages, so they stay a real test), scheduled with Leitner boxes
-- **Quiz** that hides the topic name in its description and asks you to pick it
-- **Progress tracking**: mark topics learned, save topics for later (stored in your browser only)
+- **Progress tracking**: mark topics learned (stored in your browser only)
 - **Code examples** switch on each topic to show or hide the example under every key point
 - IDE-style code panels with tabs, line numbers, copy button and a built-in highlighter (C#, shell, JSON, XML, YAML, Dockerfile, SQL, IL, assembly)
 - Dark and light themes, keyboard shortcuts, a mobile layout, reduced-motion support
@@ -48,11 +46,7 @@ python3 -m http.server 8000
 | `⌘K` / `Ctrl K` / `/` | Search |
 | `[` `]` | Previous or next topic |
 | `L` | Mark the open topic as learned |
-| `S` | Save the open topic |
 | `T` | Toggle dark mode |
-| `Space` | Flip a flashcard |
-| `1` `2` `3` | Grade a flashcard (again, good, easy) |
-| `1`–`4` | Answer a quiz question |
 | `?` | Show all shortcuts |
 
 ## Project structure
@@ -61,7 +55,7 @@ python3 -m http.server 8000
 index.html                 app shell; lists content files in roadmap order
 assets/css/styles.css      design tokens, light and dark themes, layout
 assets/js/highlight.js     tiny syntax highlighter
-assets/js/app.js           router, views, search, progress, flashcards, quiz
+assets/js/app.js           router, views, search, progress
 content/_registry.js       DN registry, roadmap stages, topic schema docs
 content/NN-*.js            one file per track
 content/deep-dive/NN-*.js  "In depth" text and one code example per key point, keyed by topic id

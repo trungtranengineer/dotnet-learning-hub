@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>.NET Field Guide</title>
-  <meta name="description" content="Learn and review .NET from the basics to the runtime internals, plus every classic design pattern, with C# samples, flashcards and quizzes.">
+  <meta name="description" content="Learn and review .NET from the basics to the runtime internals, plus every classic design pattern, with in-depth explanations and C# samples.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23512BD4'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='30' fill='white'%3EC%E2%99%AF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,11 +28,6 @@
     </a>
     <div class="overall" id="overall"></div>
     <nav class="tree" id="tree" aria-label="Tracks"></nav>
-    <nav class="side-practice" aria-label="Practice">
-      <a href="#/review">Flashcards</a>
-      <a href="#/quiz">Quiz</a>
-      <a href="#/saved">Saved</a>
-    </nav>
   </aside>
   <div class="scrim" id="scrim" data-act="close-nav"></div>
 
@@ -46,11 +41,6 @@
         <span class="search-label">Search topics, patterns, tags</span>
         <kbd class="kbd-hint">⌘K</kbd>
       </button>
-      <nav class="top-links" aria-label="Practice">
-        <a href="#/review" data-nav="review">Flashcards <span class="pill" id="due-pill"></span></a>
-        <a href="#/quiz" data-nav="quiz">Quiz</a>
-        <a href="#/saved" data-nav="saved">Saved</a>
-      </nav>
       <button class="icon-btn" data-act="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -63,7 +53,7 @@
     <main id="main" tabindex="-1"></main>
 
     <footer class="foot">
-      <p>Built for learning and review. Progress, saved topics and flashcard schedules stay in this browser.</p>
+      <p>Built for learning and review. Your progress stays in this browser.</p>
       <button class="link-btn" data-act="reset">Reset my progress</button>
     </footer>
   </div>
@@ -87,11 +77,7 @@
         <dt><kbd>⌘</kbd><kbd>K</kbd> or <kbd>/</kbd></dt><dd>Search</dd>
         <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Previous or next topic</dd>
         <dt><kbd>L</kbd></dt><dd>Mark the open topic as learned</dd>
-        <dt><kbd>S</kbd></dt><dd>Save the open topic</dd>
         <dt><kbd>T</kbd></dt><dd>Toggle dark mode</dd>
-        <dt><kbd>Space</kbd></dt><dd>Flip a flashcard</dd>
-        <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Grade a flashcard: again, good, easy</dd>
-        <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Pick a quiz answer</dd>
         <dt><kbd>Esc</kbd></dt><dd>Close dialogs</dd>
       </dl>
       <button class="btn" data-act="close-help">Close</button>
