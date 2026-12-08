@@ -470,7 +470,7 @@ DN.links = {
   ],
   'redis-cache': [
     ["Distributed caching in ASP.NET Core", "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/distributed"],
-    ["StackExchange.Redis on GitHub", "https://github.com/StackExchange/StackExchange.Redis"]
+    ["StackExchange.Redis on GitHub", "https://github.com/seredis/StackExchange.Redis"]
   ],
   'migrations-deploy': [
     ["Applying migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying"]

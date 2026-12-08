@@ -679,6 +679,17 @@ internal static partial class Sodium
                     OutputItemType="Analyzer"
                     ReferenceOutputAssembly="false" />
 </ItemGroup>
+
+<!-- Or ship it on NuGet: add this to Shop.Generators.csproj and run dotnet pack.
+     Consumers then install it with a plain PackageReference. -->
+<PropertyGroup>
+  <IncludeBuildOutput>false</IncludeBuildOutput>
+  <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+</PropertyGroup>
+<ItemGroup>
+  <None Include="$(OutputPath)/$(AssemblyName).dll" Pack="true"
+        PackagePath="analyzers/dotnet/cs" Visible="false" />
+</ItemGroup>
 ` },
       { lang: 'xml', src: c`
 <PropertyGroup>

@@ -189,7 +189,7 @@ mug.PriceChanged -= handler;   // unsubscribe when done
       points: [
         'Method syntax (`.Where(x => ...)`) is the most common; query syntax (`from x in ... select`) reads well for joins and grouping.',
         'Projection with `Select` shapes results; `SelectMany` flattens nested sequences.',
-        '.NET 6 added `Chunk`, `MinBy`, `MaxBy`, `DistinctBy`; .NET 9 added `CountBy`, `AggregateBy` and `Index`.',
+        '.NET 6 added `Chunk`, `MinBy`, `MaxBy`, `DistinctBy`; .NET 9 added `CountBy`, `AggregateBy` and `Index`; .NET 10 added `LeftJoin` and `RightJoin`.',
         '`First` throws on empty, `FirstOrDefault` returns default; `Single` also throws on more than one match.',
         'Prefer `Any()` over `Count() > 0`: it stops at the first element.'
       ],

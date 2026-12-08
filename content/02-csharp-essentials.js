@@ -707,7 +707,8 @@ public class TrialService(TimeProvider time)
           ['C# 11', '.NET 7', 'Raw string literals, required members, list patterns, generic math (static abstract), `file` types, UTF-8 literals'],
           ['C# 12', '.NET 8', 'Primary constructors, collection expressions, default lambda parameters, alias any type, inline arrays'],
           ['C# 13', '.NET 9', '`params` collections, new `Lock` type, `\\e` escape, `ref struct` in async and iterators, partial properties'],
-          ['C# 14', '.NET 10', 'Extension members, `field` keyword, null-conditional assignment, implicit span conversions, partial constructors and events']
+          ['C# 14', '.NET 10', 'Extension members, `field` keyword, null-conditional assignment, implicit span conversions, partial constructors and events'],
+          ['C# 15', '.NET 11', 'Union types, `closed` class hierarchies, collection expression arguments (`with(...)`), extension indexers, labeled `break` and `continue`']
         ]
       },
       code: [{ src: c`

@@ -46,7 +46,7 @@ t.Start();
         '`Task.WhenAll` runs operations concurrently and completes when all are done; exceptions are aggregated.',
         '`Task.WhenAny` completes with the first finished task, useful for timeouts and racing replicas.',
         '`Task.WhenEach` (.NET 9) lets you `await foreach` over tasks in completion order.',
-        '`Task.FromResult` and `Task.CompletedTask` return already-completed tasks without allocation overhead.',
+        '`Task.CompletedTask` and `Task.FromResult(value)` return already-completed tasks with no scheduling. `CompletedTask` is a cached instance; `FromResult` allocates a new task for most values, which is what `ValueTask` avoids.',
         'Never use `task.Result` or `task.Wait()` on incomplete tasks in app code; `await` instead.'
       ],
       code: [{ src: c`
@@ -161,7 +161,7 @@ catch (OperationCanceledException) when (ct.IsCancellationRequested)
         'ASP.NET Core has no SynchronizationContext, so `ConfigureAwait(false)` makes no difference in app code there.',
         'In **libraries**, use `ConfigureAwait(false)` everywhere: you do not know who calls you, and it avoids deadlocks with blocking callers on UI frameworks.',
         'In **UI code**, do not use it before touching UI controls; you must be back on the UI thread.',
-        '.NET 8 added `ConfigureAwaitOptions`, for example `SuppressThrowing` to await completion without throwing.',
+        '.NET 8 added `ConfigureAwaitOptions`, for example `SuppressThrowing` to await completion without throwing. It works only on a non-generic `Task`: on a `Task<T>` it throws `ArgumentOutOfRangeException` (analyzer CA2261).',
         'Classic deadlock: UI thread calls `.Result`, the awaited continuation needs the UI thread, which is blocked.'
       ],
       code: [{ src: c`

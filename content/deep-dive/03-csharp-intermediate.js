@@ -365,6 +365,11 @@ var revenue = orders.AggregateBy(o => o.Country, seed: 0m, (sum, o) => sum + o.T
 
 foreach (var (i, o) in todaysOrders.Index())
     Console.WriteLine($"{i + 1}. {o.Id}");
+
+// .NET 10: an outer join in one call, instead of GroupJoin + SelectMany + DefaultIfEmpty
+var customerOrders = customers.LeftJoin(orders,
+    c => c.Id, o => o.CustomerId,
+    (c, o) => new { c.Name, OrderId = o?.Id });   // o is null for a customer with no orders
 `,
       c`
 var latest = orders.OrderByDescending(o => o.PlacedAt).First();   // throws if there are none

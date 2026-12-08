@@ -352,7 +352,8 @@ private async void RefreshButton_Click(object sender, RoutedEventArgs e)
 }
 `,
       c`
-// During shutdown: wait for the last flush to finish, but do not care if it failed
+// During shutdown: wait for the last flush to finish, but do not care if it failed.
+// _pendingFlush is a plain Task: SuppressThrowing on a Task<T> throws (analyzer CA2261).
 await _pendingFlush.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 
 // Always yield, even if the task is already complete (useful to avoid deep recursion)

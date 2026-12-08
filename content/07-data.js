@@ -179,7 +179,7 @@ public class Tag  { public int Id { get; set; } public List<Post> Posts { get; }
         '`ExecuteUpdateAsync` and `ExecuteDeleteAsync` (EF Core 7+) change many rows in one statement without loading them.',
         '`AddDbContextPool` reuses context instances; compiled queries (`EF.CompileAsyncQuery`) skip query translation on hot paths.',
         'Page with `Skip`/`Take` or, better for deep pages, keyset pagination (`Where(x => x.Id > lastId)`).',
-        'Log SQL with `LogTo` or `EnableSensitiveDataLogging` in development, and check the query plan for slow queries.',
+        'Log SQL with `LogTo` in development (add `EnableSensitiveDataLogging` to include parameter values), and check the query plan for slow queries.',
         'Batch inserts happen automatically in `SaveChanges`; for millions of rows, use bulk copy (`SqlBulkCopy`, EFCore.BulkExtensions).'
       ],
       code: [{ src: c`

@@ -2,7 +2,7 @@
 
 A static study site for learning and reviewing .NET, from the first line of C# to the runtime internals, plus every classic design pattern and the architecture patterns used in modern .NET systems.
 
-**234 topics · 18 tracks · 1,335 code samples (1,053 of them key-point examples) · about 62,000 words of in-depth explanation · 249 flashcards · 497 source links**, written against **.NET 10 / C# 14** (December 2026).
+**234 topics · 18 tracks · 1,335 code samples (1,053 of them key-point examples) · about 62,000 words of in-depth explanation · 249 flashcards · 498 source links**, written against **.NET 10 / C# 14** (December 2026).
 
 ## What's inside
 

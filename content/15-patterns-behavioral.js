@@ -581,7 +581,7 @@ static string ToMarkdown(DocumentNode node) => node switch
     _ => throw new NotSupportedException(node.GetType().Name)
 };
 ` }],
-      real: '`ExpressionVisitor` (used by LINQ providers to rewrite expression trees), Roslyn\'s `CSharpSyntaxWalker` and `CSharpSyntaxRewriter`, and `JsonNode` processing are visitors.',
+      real: '`ExpressionVisitor` (used by LINQ providers to rewrite expression trees) and Roslyn\'s `CSharpSyntaxWalker` and `CSharpSyntaxRewriter` are visitors.',
       qa: [['What is double dispatch in the Visitor pattern?', 'The operation chosen depends on two run-time types: element.Accept(visitor) dispatches on the element type, which then calls visitor.Visit(this), dispatching on the visitor type.']],
       related: ['composite', 'interpreter', 'expression-trees', 'pattern-matching']
     }

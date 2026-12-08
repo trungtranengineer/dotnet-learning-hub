@@ -48,7 +48,7 @@ public sealed class VendorSmsAdapter(TwilioLikeClient client, IOptions<SmsOption
 
 builder.Services.AddSingleton<ISmsSender, VendorSmsAdapter>();
 ` }],
-      real: '`StreamReader` adapts a byte `Stream` to a text reader; `TextWriter.Synchronized`, `Task.FromResult` wrappers and `ReadOnlyCollection<T>` adapt one interface to another. `DbDataAdapter` is literally named after the pattern.',
+      real: '`StreamReader` adapts a byte `Stream` to a text reader; `Task.FromResult` wrappers and `ReadOnlyCollection<T>` adapt one interface to another. `DbDataAdapter` is literally named after the pattern.',
       qa: [['How does Adapter differ from Facade?', 'Adapter makes one existing interface match another interface the client expects; Facade provides a new, simpler interface over a whole subsystem.']],
       related: ['facade', 'hexagonal-architecture', 'bridge', 'decorator']
     },
@@ -297,7 +297,7 @@ for (int i = 0; i < 1_000_000; i++)
         factory.Get(i % 2 == 0 ? "Oak" : "Pine", "Green")));
 // 1,000,000 trees but only 2 textures in memory
 ` }],
-      real: 'String interning (`string.Intern`, literals in one assembly share one instance), cached boxed values such as `Task.CompletedTask` and cached small `Task<bool>` results, and `ArrayPool<T>` buffers apply the flyweight idea.',
+      real: 'String interning (`string.Intern`, literals in one assembly share one instance), cached instances such as `Task.CompletedTask` and the cached `Task<bool>` results for `true` and `false`, and `ArrayPool<T>` buffers apply the flyweight idea.',
       qa: [['What is the difference between intrinsic and extrinsic state in Flyweight?', 'Intrinsic state is shared and immutable inside the flyweight; extrinsic state varies per use and is kept by the client and passed in when needed.']],
       related: ['array-pool-object-pool', 'singleton', 'prototype']
     },

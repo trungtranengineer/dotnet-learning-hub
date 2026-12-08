@@ -228,7 +228,7 @@ act.Should().Throw<InvalidOperationException>().WithMessage("*not paid*");
       tags: ['webapplicationfactory', 'integration', 'testserver'],
       summary: '`WebApplicationFactory<TEntryPoint>` boots your real ASP.NET Core app in memory with a test server. Tests send HTTP requests through the full pipeline: routing, model binding, filters, DI and serialization.',
       points: [
-        'Reference `Microsoft.AspNetCore.Mvc.Testing` and expose `Program` with `public partial class Program;`.',
+        'Reference `Microsoft.AspNetCore.Mvc.Testing`. ASP.NET Core 10 makes the top-level `Program` class public for you; before .NET 10, add `public partial class Program;` to `Program.cs`.',
         'Override services in `ConfigureWebHost` / `ConfigureTestServices`: swap the database, fake external APIs.',
         'Use a real database engine (via Testcontainers) rather than the EF in-memory provider, which behaves differently.',
         'Fake authentication with a test auth handler so you can test authorization rules.',

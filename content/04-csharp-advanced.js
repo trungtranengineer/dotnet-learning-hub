@@ -286,7 +286,7 @@ OrderId id = ParseId<OrderId>("ord_3f2504e0-4f89-11d3-9a0c-0305e82c3301");
         'Write generators with `IIncrementalGenerator` so they only redo work when relevant syntax changes.',
         'They can add code but never modify yours; `partial` classes and methods are the hook.',
         'Built-in examples: `System.Text.Json` serialization context, `[GeneratedRegex]`, `[LoggerMessage]`, `[LibraryImport]`, configuration binding and Minimal API request delegates.',
-        'Ship a generator as a `netstandard2.0` analyzer package; consumers reference it with `OutputItemType="Analyzer"`.',
+        'Target `netstandard2.0`. Inside a solution, reference the generator project with `OutputItemType="Analyzer"`; to ship it on NuGet, pack the DLL into `analyzers/dotnet/cs` so consumers use a plain `PackageReference`.',
         'Inspect output with `<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>` or in the IDE under Dependencies, Analyzers.'
       ],
       code: [{ name: 'ToStringGenerator.cs', src: c`
