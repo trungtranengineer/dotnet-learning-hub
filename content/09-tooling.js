@@ -323,6 +323,129 @@ var app = builder.Build();
 app.MapDefaultEndpoints();                          // /health and /alive
 app.Run();
 ` }],
+      compare: {
+        title: 'Aspire vs Docker Compose',
+        intro: 'Both start a multi-service app on your machine with one command: `aspire run` (or `dotnet run` on the AppHost) versus `docker compose up`. They differ in how the app is described, how services are wired together, and what you get beyond starting containers.',
+        head: ['', 'Aspire', 'Docker Compose'],
+        rows: [
+          ['Written in', 'C# in an AppHost project, with IntelliSense, refactoring and compile-time checks', 'YAML (`compose.yaml`), checked with `docker compose config`'],
+          ['What runs', '.NET projects run as normal processes, so the debugger, breakpoints across services and hot reload just work; databases, caches and brokers run as containers', 'Everything runs in containers: each service needs a Dockerfile or image, and debugging means attaching to processes inside containers'],
+          ['Wiring services', '`WithReference(db)` injects the connection string or service URL into the project as configuration', 'Every connection string and URL is written by hand as an environment variable, with service names as host names'],
+          ['Startup order', '`WaitFor(db)` holds a project back until the resource reports healthy; hosting integrations include the health checks', '`depends_on` with `condition: service_healthy`, plus a `healthcheck` that you write for each image'],
+          ['Ports and secrets', 'Container ports are assigned and proxied for you; database and broker passwords are generated and kept in the AppHost\'s user secrets; your own secrets use `AddParameter("name", secret: true)`', 'You pick host ports and keep them free; passwords sit in the file or in an `.env` file that must stay out of source control'],
+          ['Observability', 'A dashboard with console logs, structured logs, distributed traces and metrics for every service, with no extra setup', 'Nothing built in beyond `docker compose logs`; add containers such as an OpenTelemetry collector, Jaeger, Grafana or the standalone Aspire dashboard'],
+          ['Languages', 'The AppHost is .NET code; it can run .NET projects, Node.js and Python apps, and any container image', 'Language-agnostic: anything that runs in a container, and familiar to most developers and ops teams'],
+          ['Prerequisites', 'The .NET SDK, plus Docker or Podman for container resources', 'Docker or Podman with Compose'],
+          ['Integration tests', '`DistributedApplicationTestingBuilder` (Aspire.Hosting.Testing) starts the whole app model inside a test', 'Start the stack before the tests, for example `docker compose up --wait` in CI'],
+          ['Deployment', 'The same model publishes to Azure Container Apps, Kubernetes or Docker Compose (`aspire publish`, `aspire deploy`)', '`docker compose up -d` on a single host; for a cluster, translate it to Kubernetes manifests (for example with Kompose)'],
+          ['Best fit', '.NET-centred systems with several services, where the inner development loop and telemetry matter', 'Mixed-language teams, small setups, and single-host environments that already run on Compose']
+        ],
+        code: [
+          { label: 'Aspire', name: 'AppHost.cs', src: c`
+var builder = DistributedApplication
+    .CreateBuilder(args);
+
+var postgres = builder
+    .AddPostgres("postgres")
+    .WithDataVolume();
+var db = postgres.AddDatabase("shopdb");
+var cache = builder.AddRedis("cache");
+var bus = builder.AddRabbitMQ("bus");
+
+builder.AddProject<Projects.Api>("api")
+    .WithReference(db).WaitFor(db)
+    .WithReference(cache).WaitFor(cache)
+    .WithReference(bus).WaitFor(bus)
+    .WithExternalHttpEndpoints();
+
+builder.AddProject<Projects.Jobs>("jobs")
+    .WithReference(db).WaitFor(db)
+    .WithReference(bus).WaitFor(bus);
+
+builder.Build().Run();
+
+// Generated: connection strings, ports,
+// passwords, health checks, startup order
+// and telemetry wiring to the dashboard.
+` },
+          { label: 'Docker Compose', name: 'compose.yaml', lang: 'yaml', src: c`
+# Local development only: never commit
+# real passwords.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: dev-secret
+      POSTGRES_DB: shopdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U shop -d shopdb
+      interval: 5s
+      retries: 10
+
+  cache:
+    image: redis:8
+    healthcheck:
+      test: redis-cli ping
+      interval: 5s
+
+  bus:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: shop
+      RABBITMQ_DEFAULT_PASS: dev-secret
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Api/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__shopdb: >-
+        Host=postgres;Database=shopdb;
+        Username=shop;Password=dev-secret
+      ConnectionStrings__cache: cache:6379
+      ConnectionStrings__bus: >-
+        amqp://shop:dev-secret@bus:5672
+    depends_on:
+      postgres:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      bus:
+        condition: service_healthy
+
+  jobs:
+    build:
+      context: .
+      dockerfile: src/Jobs/Dockerfile
+    environment:
+      ConnectionStrings__shopdb: >-
+        Host=postgres;Database=shopdb;
+        Username=shop;Password=dev-secret
+      ConnectionStrings__bus: >-
+        amqp://shop:dev-secret@bus:5672
+    depends_on:
+      postgres:
+        condition: service_healthy
+      bus:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+
+# No telemetry: add a collector or a
+# dashboard container yourself.
+` }
+        ],
+        note: 'The service code is the same under both: `builder.AddNpgsqlDbContext<ShopDb>("shopdb")` reads `ConnectionStrings__shopdb`, whoever sets it. They are not either/or, either. A common setup uses Aspire for development and generates a Compose file for a single-host environment: add `builder.AddDockerComposeEnvironment("compose")` (package Aspire.Hosting.Docker) and run `aspire publish`.'
+      },
       qa: [['What does WithReference do in an Aspire AppHost?', 'It makes one resource available to another: Aspire injects the connection string or service discovery endpoint as configuration into the referencing project.']],
       related: ['opentelemetry', 'docker', 'service-discovery', 'health-checks']
     },

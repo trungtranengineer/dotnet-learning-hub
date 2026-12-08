@@ -162,7 +162,7 @@ string Describe(Order? order)
       summary: 'A **switch expression** maps an input to a value in one expression. Combined with patterns it replaces long if/else chains.',
       points: [
         'Each arm is `pattern => result`; `_` is the discard (default) arm.',
-        'Type patterns (`Circle c`), relational patterns (`< 0`), and logical `and`, `or`, `not` combine freely.',
+        'Type patterns (`CardPayment card`), relational patterns (`< 0`), and logical `and`, `or`, `not` combine freely.',
         'Property patterns (`{ Status: "Paid" }`) look inside objects.',
         'The compiler warns when the arms do not cover every input.'
       ],
@@ -175,20 +175,21 @@ decimal Shipping(Order order) => order switch
     _                                 => 9.99m
 };
 
-string Classify(int temperature) => temperature switch
+string StockLabel(int onHand) => onHand switch
 {
-    < 0           => "freezing",
-    >= 0 and < 15 => "cold",
-    >= 15 and < 25 => "mild",
-    _             => "hot"
+    <= 0           => "Out of stock",
+    > 0 and < 5    => "Only a few left",
+    >= 5 and < 50  => "In stock",
+    _              => "Plenty in stock"
 };
 
-double Area(Shape shape) => shape switch
+decimal ProcessingFee(Payment payment) => payment switch
 {
-    Circle c    => Math.PI * c.Radius * c.Radius,
-    Rectangle r => r.Width * r.Height,
-    null        => throw new ArgumentNullException(nameof(shape)),
-    _           => throw new NotSupportedException(shape.GetType().Name)
+    CardPayment { Network: "Amex" } c => c.Amount * 0.035m,
+    CardPayment c                     => c.Amount * 0.029m + 0.30m,
+    BankTransfer                      => 0.50m,
+    null                              => throw new ArgumentNullException(nameof(payment)),
+    _                                 => throw new NotSupportedException(payment.GetType().Name)
 };
 ` }],
       qa: [['What does the _ arm mean in a switch expression?', 'It is the discard pattern: it matches anything not matched by earlier arms, like default.']],

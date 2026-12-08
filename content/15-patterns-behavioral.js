@@ -522,38 +522,63 @@ public sealed class ProductCsvImporter(ShopDb db) : DataImporter<ProductRow>
       use: ['The element hierarchy is stable but you keep adding operations (export, validate, price, render).', 'Operations need type-specific behaviour across a composite structure.'],
       avoid: ['Element types change often.', 'A switch expression over a small closed set of types is clearer.'],
       code: [{ name: 'Visitor.cs', src: c`
-public interface IShapeVisitor<out T>
+public interface IDocumentVisitor<out T>
 {
-    T Visit(Circle c);
-    T Visit(Rect r);
+    T Visit(Heading heading);
+    T Visit(Paragraph paragraph);
+    T Visit(Table table);
 }
 
-public abstract record Shape { public abstract T Accept<T>(IShapeVisitor<T> v); }
-public sealed record Circle(double R) : Shape { public override T Accept<T>(IShapeVisitor<T> v) => v.Visit(this); }
-public sealed record Rect(double W, double H) : Shape { public override T Accept<T>(IShapeVisitor<T> v) => v.Visit(this); }
+public abstract record DocumentNode { public abstract T Accept<T>(IDocumentVisitor<T> visitor); }
 
-public sealed class AreaVisitor : IShapeVisitor<double>
+public sealed record Heading(int Level, string Text) : DocumentNode
 {
-    public double Visit(Circle c) => Math.PI * c.R * c.R;
-    public double Visit(Rect r) => r.W * r.H;
+    public override T Accept<T>(IDocumentVisitor<T> visitor) => visitor.Visit(this);
+}
+public sealed record Paragraph(string Text) : DocumentNode
+{
+    public override T Accept<T>(IDocumentVisitor<T> visitor) => visitor.Visit(this);
+}
+public sealed record Table(IReadOnlyList<string> Header, IReadOnlyList<string[]> Rows) : DocumentNode
+{
+    public override T Accept<T>(IDocumentVisitor<T> visitor) => visitor.Visit(this);
 }
 
-public sealed class SvgVisitor : IShapeVisitor<string>      // new operation, no change to shapes
+public sealed class HtmlExporter : IDocumentVisitor<string>
 {
-    public string Visit(Circle c) => $"<circle r=\"{c.R}\" />";
-    public string Visit(Rect r) => $"<rect width=\"{r.W}\" height=\"{r.H}\" />";
+    public string Visit(Heading h) => $"<h{h.Level}>{WebUtility.HtmlEncode(h.Text)}</h{h.Level}>";
+    public string Visit(Paragraph p) => $"<p>{WebUtility.HtmlEncode(p.Text)}</p>";
+    public string Visit(Table t) =>
+        "<table><tr>" + string.Concat(t.Header.Select(c => $"<th>{WebUtility.HtmlEncode(c)}</th>")) + "</tr>"
+        + string.Concat(t.Rows.Select(r => "<tr>" + string.Concat(r.Select(c => $"<td>{WebUtility.HtmlEncode(c)}</td>")) + "</tr>"))
+        + "</table>";
 }
 
-List<Shape> shapes = [new Circle(1), new Rect(2, 3)];
-double total = shapes.Sum(s => s.Accept(new AreaVisitor()));
-string svg = string.Concat(shapes.Select(s => s.Accept(new SvgVisitor())));
+public sealed class WordCounter : IDocumentVisitor<int>     // new operation, no change to the nodes
+{
+    public int Visit(Heading h) => Count(h.Text);
+    public int Visit(Paragraph p) => Count(p.Text);
+    public int Visit(Table t) => t.Rows.Sum(row => row.Sum(cell => Count(cell)));
+    private static int Count(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+}
+
+List<DocumentNode> confirmation =
+[
+    new Heading(1, "Order ORD-00001042"),
+    new Paragraph("Thank you for your order. Your coffee ships today."),
+    new Table(["Item", "Qty", "Price"], [["Ethiopia 1 kg", "2", "37.80"], ["Filters x100", "1", "5.50"]])
+];
+string html = string.Concat(confirmation.Select(node => node.Accept(new HtmlExporter())));
+int words = confirmation.Sum(node => node.Accept(new WordCounter()));
 ` }, { name: 'Pattern matching.cs', src: c`
-// The modern alternative for a closed hierarchy
-static double Area(Shape s) => s switch
+// The modern alternative for a small, closed hierarchy: one switch per operation
+static string ToMarkdown(DocumentNode node) => node switch
 {
-    Circle c => Math.PI * c.R * c.R,
-    Rect r => r.W * r.H,
-    _ => throw new NotSupportedException(s.GetType().Name)
+    Heading h => $"{new string('#', h.Level)} {h.Text}",
+    Paragraph p => p.Text,
+    Table t => $"| {string.Join(" | ", t.Header)} |\n|{string.Concat(t.Header.Select(_ => " --- |"))}\n"
+             + string.Join('\n', t.Rows.Select(r => $"| {string.Join(" | ", r)} |")),
+    _ => throw new NotSupportedException(node.GetType().Name)
 };
 ` }],
       real: '`ExpressionVisitor` (used by LINQ providers to rewrite expression trees), Roslyn\'s `CSharpSyntaxWalker` and `CSharpSyntaxRewriter`, and `JsonNode` processing are visitors.',

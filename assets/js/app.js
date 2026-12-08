@@ -39,6 +39,7 @@
     cards: store.get('cards', {}),
     last: store.get('last', null),
     open: new Set(store.get('open', [])),
+    examples: store.get('examples', true),
     level: 0,
     levelTrack: null
   };
@@ -57,6 +58,9 @@
     for (const p of t.topics) {
       p.track = t;
       if (!p.links && window.DN.links) p.links = window.DN.links[p.id];
+      const deep = (window.DN.deep || {})[p.id] || {};
+      if (!p.details && deep.details) p.details = deep.details;
+      if (!p.examples && deep.examples) p.examples = deep.examples.map((x) => (typeof x === 'string' ? { src: x } : x));
       p.pos = topics.length;
       topics.push(p);
       byId.set(p.id, p);
@@ -66,7 +70,7 @@
   for (const t of tracks) if (!stages.includes(t.stage)) stages.push(t.stage);
   const cards = [];
   for (const p of topics) (p.qa || []).forEach(([q, a], i) => cards.push({ key: p.id + '#' + i, q, a, topic: p }));
-  const codeCount = topics.reduce((n, p) => n + (p.code ? [].concat(p.code).length : 0), 0);
+  const codeCount = topics.reduce((n, p) => n + (p.code ? [].concat(p.code).length : 0) + (p.examples || []).filter(Boolean).length, 0);
   const patternCount = tracks.filter((t) => t.patterns).reduce((n, t) => n + t.topics.length, 0);
 
   /* ---------- helpers ---------- */
@@ -114,18 +118,20 @@
   const codeStore = new Map();
   let codeSeq = 0;
   const DEFAULT_NAME = { cs: 'Example.cs', sh: 'Terminal', json: 'appsettings.json', xml: 'Project.csproj', yaml: 'workflow.yml', docker: 'Dockerfile', sql: 'query.sql', text: 'Output' };
-  function codePanel(code) {
+  const LANG_NAME = { cs: 'C#', sh: 'Terminal', json: 'JSON', xml: 'XML', yaml: 'YAML', docker: 'Dockerfile', sql: 'SQL', text: 'Output', il: 'IL', asm: 'Assembly' };
+  function codePanel(code, mini = false) {
     const list = [].concat(code);
     const id = 'cp' + ++codeSeq;
     codeStore.set(id, list.map((s) => HL.clean(s.src)));
     const tabs = list.map((s, i) => {
       const lang = s.lang || 'cs';
-      return `<button class="code-tab" role="tab" id="${id}-t${i}" aria-selected="${i === 0}" aria-controls="${id}-p${i}" tabindex="${i === 0 ? 0 : -1}" data-act="tab" data-i="${i}"><span class="lang-dot ${lang}"></span>${esc(s.name || DEFAULT_NAME[lang] || 'Code')}</button>`;
+      const name = s.name || (mini ? LANG_NAME[lang] : DEFAULT_NAME[lang]) || 'Code';
+      return `<button class="code-tab" role="tab" id="${id}-t${i}" aria-selected="${i === 0}" aria-controls="${id}-p${i}" tabindex="${i === 0 ? 0 : -1}" data-act="tab" data-i="${i}"><span class="lang-dot ${lang}"></span>${esc(name)}</button>`;
     }).join('');
     const panes = list.map((s, i) =>
       `<pre id="${id}-p${i}" role="tabpanel" aria-labelledby="${id}-t${i}"${i ? ' hidden' : ''}><code>${HL.render(codeStore.get(id)[i], s.lang || 'cs', true)}</code></pre>`
     ).join('');
-    return `<figure class="code" data-code="${id}"><div class="code-bar" role="tablist">${tabs}<button class="code-copy" data-act="copy" aria-label="Copy code">${ICON.copy}<span>Copy</span></button></div>${panes}</figure>`;
+    return `<figure class="code${mini ? ' mini' : ''}" data-code="${id}"><div class="code-bar" role="tablist">${tabs}<button class="code-copy" data-act="copy" aria-label="Copy code">${ICON.copy}<span>Copy</span></button></div>${panes}</figure>`;
   }
 
   /* ---------- views ---------- */
@@ -246,14 +252,35 @@
     store.set('last', p.id);
     const toc = [];
     let body = '';
-    const sec = (id, title, html) => { toc.push([id, title]); body += `<section id="sec-${id}"><h2>${title}</h2>${html}</section>`; };
+    const sec = (id, title, html, tools = '') => {
+      toc.push([id, title]);
+      body += `<section id="sec-${id}">${tools ? `<div class="sec-head"><h2>${title}</h2>${tools}</div>` : `<h2>${title}</h2>`}${html}</section>`;
+    };
 
-    if (p.points && p.points.length) sec('points', 'Key points', `<ul class="points">${p.points.map((x) => `<li>${md(x)}</li>`).join('')}</ul>`);
+    if (p.details && p.details.length) {
+      sec('details', 'In depth', `<div class="prose">${p.details.map((x) =>
+        x.startsWith('### ') ? `<h3>${md(x.slice(4))}</h3>` : `<p>${md(x)}</p>`).join('')}</div>`);
+    }
+    if (p.points && p.points.length) {
+      const ex = p.examples || [];
+      const has = ex.some(Boolean);
+      const items = p.points.map((x, i) => `<li><div class="pt">${md(x)}</div>${ex[i] ? codePanel(ex[i], true) : ''}</li>`).join('');
+      const tools = has ? `<button class="switch" role="switch" aria-checked="${S.examples}" data-act="examples"><span class="knob" aria-hidden="true"></span>Code examples</button>` : '';
+      sec('points', 'Key points', `<ul class="points${has ? ' with-ex' : ''}${S.examples ? '' : ' hide-ex'}">${items}</ul>`, tools);
+    }
     if (p.use || p.avoid) {
       sec('fit', 'When to use it', `<div class="split">
         ${p.use ? `<div class="yes"><h3>${ICON.check} Use it when</h3><ul>${p.use.map((x) => `<li>${md(x)}</li>`).join('')}</ul></div>` : ''}
         ${p.avoid ? `<div class="no"><h3>${ICON.x} Skip it when</h3><ul>${p.avoid.map((x) => `<li>${md(x)}</li>`).join('')}</ul></div>` : ''}
       </div>`);
+    }
+    if (p.compare) {
+      const c = p.compare;
+      const rows = c.rows.map((r) => `<tr>${r.map((cell, j) => j ? `<td>${md(cell)}</td>` : `<th scope="row">${md(cell)}</th>`).join('')}</tr>`).join('');
+      sec('compare', esc(c.title), `${c.intro ? `<div class="prose compare-intro"><p>${md(c.intro)}</p></div>` : ''}
+        <div class="table-wrap compare-table"><table><thead><tr>${c.head.map((h) => `<th scope="col">${md(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+        ${c.code ? `<div class="compare-code">${c.code.map((x) => `<div>${x.label ? `<h3>${md(x.label)}</h3>` : ''}${codePanel(x)}</div>`).join('')}</div>` : ''}
+        ${c.note ? `<div class="prose compare-note"><p>${md(c.note)}</p></div>` : ''}`);
     }
     if (p.code) sec('code', 'Code', codePanel(p.code));
     if (p.table) {
@@ -888,6 +915,14 @@
       case 'learn': toggleLearn(); break;
       case 'save': toggleSave(); break;
       case 'copy': copyCode(el); break;
+      case 'examples': {
+        S.examples = el.getAttribute('aria-checked') !== 'true';
+        store.set('examples', S.examples);
+        el.setAttribute('aria-checked', String(S.examples));
+        const list = $('.points');
+        if (list) list.classList.toggle('hide-ex', !S.examples);
+        break;
+      }
       case 'tab': selectTab(el); break;
       case 'tree': {
         const id = el.dataset.id;

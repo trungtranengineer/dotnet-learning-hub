@@ -70,9 +70,9 @@ IEnumerable<object> objects = names;          // covariance (out T)
 Action<object> logAnything = o => Console.WriteLine(o);
 Action<string> logString = logAnything;        // contravariance (in T)
 
-IComparer<Animal> byWeight = Comparer<Animal>.Create((a, b) => a.Kg.CompareTo(b.Kg));
-List<Dog> dogs = [new("Rex", 30), new("Bo", 12)];
-dogs.Sort(byWeight);                           // IComparer<Animal> used as IComparer<Dog>
+IComparer<Payment> byAmount = Comparer<Payment>.Create((a, b) => a.Amount.CompareTo(b.Amount));
+List<CardPayment> cardPayments = [new(49.90m, "Visa"), new(12.00m, "Amex")];
+cardPayments.Sort(byAmount);                   // IComparer<Payment> used as IComparer<CardPayment>
 
 object[] arr = new string[1];
 // arr[0] = 42;   // compiles, throws ArrayTypeMismatchException at run time
@@ -80,8 +80,8 @@ object[] arr = new string[1];
 public interface IProducer<out T> { T Produce(); }
 public interface IConsumer<in T> { void Consume(T item); }
 
-public record Animal(string Name, double Kg);
-public record Dog(string Name, double Kg) : Animal(Name, Kg);
+public record Payment(decimal Amount);
+public record CardPayment(decimal Amount, string Network) : Payment(Amount);
 ` }],
       tip: 'Remember it by direction: `out` means T only comes out of the API (return values), `in` means T only goes in (parameters).',
       qa: [['Why is List<T> invariant while IEnumerable<T> is covariant?', 'List<T> accepts T as input (Add), so treating List<string> as List<object> would allow adding non-strings. IEnumerable<T> only returns T, so it is safe.']],
@@ -388,7 +388,7 @@ bool empty = none.IsEmpty;                 // extension property
         '**Positional patterns** use `Deconstruct`: `(0, 0)` for a point at the origin.',
         '**List patterns** (C# 11): `[1, 2, ..]`, `[var first, .., var last]`, `[]` for empty.',
         '**Logical patterns**: `and`, `or`, `not`, with parentheses for grouping. `is not null` is the idiomatic null check.',
-        'Patterns can declare variables (`is Circle { Radius: var r }`) that are definitely assigned when the match succeeds.'
+        'Patterns can declare variables (`is CardPayment { Last4: var last4 }`) that are definitely assigned when the match succeeds.'
       ],
       code: [{ src: c`
 string Describe(object? value) => value switch

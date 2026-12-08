@@ -583,7 +583,8 @@ DN.links = {
   ],
   'aspire': [
     ["Aspire documentation", "https://aspire.dev/"],
-    ["Aspire on GitHub", "https://github.com/microsoft/aspire"]
+    ["Aspire on GitHub", "https://github.com/microsoft/aspire"],
+    ["Docker Compose documentation", "https://docs.docker.com/compose/"]
   ],
   'opentelemetry': [
     [".NET observability with OpenTelemetry", "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel"],

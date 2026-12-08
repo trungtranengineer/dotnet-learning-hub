@@ -20,16 +20,42 @@
  *   avoid: ['When not to use (patterns)'],
  *   code: [{ name: 'File.cs', lang: 'cs', src: c`...` }],   // lang: cs | sh | json | xml | yaml | docker | sql | text
  *   table: { head: ['A', 'B'], rows: [['1', '2']] },
+ *   compare: {                      // optional side-by-side comparison section
+ *     title: 'X vs Y', intro: 'Paragraph.', note: 'Closing paragraph.',
+ *     head: ['', 'X', 'Y'], rows: [['Aspect', 'X does...', 'Y does...']],
+ *     code: [{ label: 'X', name: 'File.cs', src: c`...` }, { label: 'Y', name: 'file.yaml', lang: 'yaml', src: c`...` }]
+ *   },
  *   tip: 'Pro tip', warn: 'Common pitfall',
  *   real: 'Where this shows up in .NET itself',
  *   qa: [['Question', 'Answer']],   // feeds the flashcards
  *   links: [['Title', 'https://...']],   // sources; or put them in content/links.js keyed by id
  *   related: ['other-topic-id']
  * }
+ *
+ * Each topic also has a deep dive in content/deep-dive/<track>.js, keyed by
+ * topic id. It holds the "In depth" explanation shown before the key points,
+ * and one code example per key point, in the same order as `points`:
+ *
+ *   DN.deepDive({
+ *     'topic-id': {
+ *       details: [
+ *         'A paragraph. Supports `code` and **bold**.',
+ *         '### A subheading',
+ *         'Another paragraph.'
+ *       ],
+ *       examples: [
+ *         c`...`,                                  // C# (the default)
+ *         { lang: 'sh', src: c`...` },             // any other language
+ *         { name: 'Program.cs', src: c`...` }      // optional file name
+ *       ]
+ *     }
+ *   });
  */
 window.DN = {
   tracks: [],
   track(t) { this.tracks.push(t); },
+  deep: {},
+  deepDive(map) { Object.assign(this.deep, map); },
 
   /* Roadmap stages, in learning order. Each track names its stage. */
   stages: {

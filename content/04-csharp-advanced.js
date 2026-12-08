@@ -253,11 +253,25 @@ Console.WriteLine(Sum<int>([1, 2, 3]));             // 6
 Console.WriteLine(Average<double>([1.5, 2.5]));     // 2
 Console.WriteLine(Average<decimal>([10m, 20m]));    // 15
 
-public interface IShape<TSelf> where TSelf : IShape<TSelf>
+// Static abstract members in your own interfaces: strongly typed ids that parse themselves
+public interface IEntityId<TSelf> where TSelf : IEntityId<TSelf>
 {
-    static abstract TSelf Unit { get; }
-    double Area { get; }
+    static abstract string Prefix { get; }
+    static abstract TSelf From(Guid value);
 }
+
+public readonly record struct OrderId(Guid Value) : IEntityId<OrderId>
+{
+    public static string Prefix => "ord";
+    public static OrderId From(Guid value) => new(value);
+}
+
+static TId ParseId<TId>(string text) where TId : IEntityId<TId> =>
+    text.StartsWith(TId.Prefix + "_")
+        ? TId.From(Guid.Parse(text.AsSpan(TId.Prefix.Length + 1)))
+        : throw new FormatException($"Expected an id starting with '{TId.Prefix}_'");
+
+OrderId id = ParseId<OrderId>("ord_3f2504e0-4f89-11d3-9a0c-0305e82c3301");
 ` }],
       qa: [['What enables generic math in C#?', 'Static abstract interface members (C# 11), which let interfaces like INumber<T> require operators and static properties such as T.Zero.']],
       related: ['generics', 'interfaces', 'operator-overloading']

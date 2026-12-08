@@ -434,7 +434,7 @@ await redis.SortedSetIncrementAsync("leaderboard", playerId, points);
       points: [
         '`dotnet ef migrations script --idempotent` produces SQL a DBA can review and that is safe to rerun.',
         '`dotnet ef migrations bundle` builds a self-contained executable that applies migrations in CI/CD.',
-        '`Database.Migrate()` at startup races when several instances start together and needs DDL rights for the app account.',
+        '`Database.Migrate()` at startup gives the app account DDL rights and ties every instance\'s startup to the migration. EF Core 9+ takes a lock so instances no longer race, but a failed migration still stops them all.',
         'Make changes backward compatible (expand, migrate data, contract) so old and new app versions can run side by side during a rolling deploy.',
         'Review generated migrations: renames may appear as drop-and-add, which loses data.'
       ],

@@ -605,7 +605,7 @@ AnsiConsole.Write(new Table()
         '`ChatClientBuilder` composes middleware: `UseFunctionInvocation()` for tools, `UseDistributedCache()`, `UseOpenTelemetry()`.',
         '`AIFunctionFactory.Create(method)` exposes C# methods as tools the model can call.',
         '`GetResponseAsync<T>()` asks for structured output deserialized into your type.',
-        'For agents and orchestration, look at the Microsoft Agent Framework (the successor to Semantic Kernel and AutoGen). Keep secrets and prompts out of source control and log usage.'
+        'For agents and orchestration, look at the Microsoft Agent Framework (the successor to Semantic Kernel and AutoGen). Keep API keys out of source control, review prompts like code, and log token usage.'
       ],
       code: [{ src: c`
 IChatClient chat = new ChatClientBuilder(providerClient)   // any provider that implements IChatClient

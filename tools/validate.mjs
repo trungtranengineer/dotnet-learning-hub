@@ -7,6 +7,7 @@
  *   - inline markdown (`code`, **bold**) is balanced
  *   - code samples use a known language and highlight without errors
  *   - every topic has at least one https source link
+ *   - every topic has an "In depth" explanation, and one code example per key point
  *
  * Usage: node tools/validate.mjs
  */
@@ -37,7 +38,8 @@ for (const f of files) {
     errors.push(`${f}: ${e.message}`);
     continue;
   }
-  if (!['content/_registry.js', 'content/links.js'].includes(f) && ctx.DN.tracks.length !== before + 1) errors.push(`${f}: must call DN.track() exactly once`);
+  const isTrack = !['content/_registry.js', 'content/links.js'].includes(f) && !f.startsWith('content/deep-dive/');
+  if (isTrack && ctx.DN.tracks.length !== before + 1) errors.push(`${f}: must call DN.track() exactly once`);
   // "${" inside a code sample is a JS interpolation; the safe escape is ${'$'}
   const lines = src.split('\n');
   lines.forEach((line, i) => {
@@ -55,6 +57,18 @@ const LEVELS = [1, 2, 3, 4];
 let codeCount = 0;
 let qaCount = 0;
 let linkCount = 0;
+let exampleCount = 0;
+let detailWords = 0;
+
+const checkCode = (where, s) => {
+  codeCount++;
+  const lang = s.lang || 'cs';
+  if (!HL.languages.includes(lang)) errors.push(`${where}: unknown lang "${lang}"`);
+  if (typeof s.src !== 'string' || !s.src.trim()) errors.push(`${where}: empty src`);
+  else {
+    try { HL.render(s.src, lang); } catch (e) { errors.push(`${where}: highlight failed: ${e.message}`); }
+  }
+};
 
 const checkMd = (where, text) => {
   if (typeof text !== 'string' || !text.trim()) { errors.push(`${where}: empty text`); return; }
@@ -91,15 +105,33 @@ for (const t of DN.tracks) {
       try { if (new URL(l[1]).protocol !== 'https:') errors.push(`${w} links[${i}]: use https`); }
       catch { errors.push(`${w} links[${i}]: invalid URL "${l[1]}"`); }
     });
-    [].concat(p.code || []).forEach((s, i) => {
-      codeCount++;
-      const lang = s.lang || 'cs';
-      if (!HL.languages.includes(lang)) errors.push(`${w} code[${i}]: unknown lang "${lang}"`);
-      if (typeof s.src !== 'string' || !s.src.trim()) errors.push(`${w} code[${i}]: empty src`);
+    [].concat(p.code || []).forEach((s, i) => checkCode(`${w} code[${i}]`, s));
+    const deep = (DN.deep || {})[p.id];
+    if (!deep) errors.push(`${w}: no deep dive (add it in content/deep-dive/)`);
+    else {
+      const details = deep.details || [];
+      if (!details.length) errors.push(`${w}: deep dive has no details`);
+      details.forEach((x, i) => { checkMd(`${w} details[${i}]`, x); if (typeof x === 'string') detailWords += x.split(/\s+/).length; });
+      const ex = deep.examples || [];
+      const pts = (p.points || []).length;
+      if (ex.length !== pts) errors.push(`${w}: ${ex.length} examples for ${pts} key points (need one per point, same order)`);
+      ex.forEach((x, i) => {
+        const s = typeof x === 'string' ? { src: x } : x;
+        if (!s || typeof s !== 'object') { errors.push(`${w} examples[${i}]: must be a code string or { lang, src }`); return; }
+        exampleCount++;
+        checkCode(`${w} examples[${i}]`, s);
+      });
+    }
+    if (p.compare) {
+      const c = p.compare;
+      if (!c.title || !Array.isArray(c.head) || !Array.isArray(c.rows)) errors.push(`${w} compare: needs title, head and rows`);
       else {
-        try { HL.render(s.src, lang); } catch (e) { errors.push(`${w} code[${i}]: highlight failed: ${e.message}`); }
+        const cols = c.head.length;
+        c.rows.forEach((r, i) => { if (r.length !== cols) errors.push(`${w} compare row ${i}: ${r.length} cells, expected ${cols}`); r.forEach((cell, j) => checkMd(`${w} compare[${i}][${j}]`, cell)); });
       }
-    });
+      [c.intro, c.note].filter(Boolean).forEach((x) => checkMd(`${w} compare text`, x));
+      [].concat(c.code || []).forEach((x, i) => checkCode(`${w} compare.code[${i}]`, x));
+    }
     if (p.table) {
       const cols = p.table.head.length;
       p.table.rows.forEach((r, i) => { if (r.length !== cols) errors.push(`${w} table row ${i}: ${r.length} cells, expected ${cols}`); r.forEach((cell, j) => checkMd(`${w} table[${i}][${j}]`, cell)); });
@@ -107,12 +139,13 @@ for (const t of DN.tracks) {
   }
 }
 for (const id of Object.keys(DN.links || {})) if (!ids.has(id)) errors.push(`content/links.js: "${id}" is not a topic id`);
+for (const id of Object.keys(DN.deep || {})) if (!ids.has(id)) errors.push(`content/deep-dive: "${id}" is not a topic id`);
 for (const t of DN.tracks) for (const p of t.topics) for (const r of p.related || []) {
   if (!ids.has(r)) errors.push(`${t.id}/${p.id}: related "${r}" does not exist`);
 }
 
 const topics = DN.tracks.reduce((n, t) => n + t.topics.length, 0);
-console.log(`Tracks: ${DN.tracks.length}  Topics: ${topics}  Code samples: ${codeCount}  Flashcards: ${qaCount}  Sources: ${linkCount}`);
+console.log(`Tracks: ${DN.tracks.length}  Topics: ${topics}  Code samples: ${codeCount} (${exampleCount} key-point examples)  Flashcards: ${qaCount}  Sources: ${linkCount}  In-depth words: ${detailWords}`);
 for (const t of DN.tracks) console.log(`  ${t.stage.padEnd(22)} ${t.title.padEnd(32)} ${t.topics.length}`);
 if (warnings.length) { console.log(`\nWarnings (${warnings.length}):`); warnings.forEach((x) => console.log('  - ' + x)); }
 if (errors.length) { console.log(`\nErrors (${errors.length}):`); errors.forEach((x) => console.log('  x ' + x)); process.exit(1); }
