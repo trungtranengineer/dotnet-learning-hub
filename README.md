@@ -16,13 +16,13 @@ A static study site for learning and reviewing .NET, from the first line of C# t
 | Design | Design Principles (SOLID and more), Creational, Structural and Behavioral patterns (all 23 GoF) |
 | Architecture | Enterprise Patterns, Architecture & DDD, Distributed Systems Patterns |
 
-Every topic has a level (Beginner to Expert), an **In depth** explanation that builds the background before the key points, key points that each come with a realistic code example (an online shop, invoices, payments, imports and similar domains, not shapes and animals), the topic's own code samples, notes and pitfalls, "check yourself" questions, **sources** (official Microsoft Learn docs, library repos, and the canonical pattern catalogues by Fowler, refactoring.guru and the Azure Architecture Center) and links to related topics. Pattern topics add when to use and avoid them, and where .NET itself uses them.
+Every topic has a level (Beginner to Expert), an **In depth** explanation that builds the background before the key points, key points that each come with a realistic code example (an online shop, invoices, payments, imports and similar domains, not shapes and animals), the topic's own code samples, notes and pitfalls, **sources** (official Microsoft Learn docs, library repos, and the canonical pattern catalogues by Fowler, refactoring.guru and the Azure Architecture Center) and links to related topics. Pattern topics add when to use and avoid them, and where .NET itself uses them.
 
 ## Features
 
 - **Learning path** home page with progress rings per track and stage
 - **Command palette** (`⌘K`, `Ctrl K` or `/`) to search topics, tags and tracks
-- **Flashcards** built from every topic's questions, scheduled with Leitner boxes
+- **Flashcards** built from each topic's review questions (kept out of the topic pages, so they stay a real test), scheduled with Leitner boxes
 - **Quiz** that hides the topic name in its description and asks you to pick it
 - **Progress tracking**: mark topics learned, save topics for later (stored in your browser only)
 - **Code examples** switch on each topic to show or hide the example under every key point

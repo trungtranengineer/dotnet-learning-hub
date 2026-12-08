@@ -293,9 +293,6 @@
         p.warn && `<div class="callout warn">${ICON.warn}<div><strong class="k">Watch out</strong>${md(p.warn)}</div></div>`
       ].filter(Boolean).join(''));
     }
-    if (p.qa && p.qa.length) {
-      sec('qa', 'Check yourself', `<div class="qa">${p.qa.map(([q, a]) => `<details><summary>${md(q)}</summary><div>${md(a)}</div></details>`).join('')}</div>`);
-    }
     if (p.links && p.links.length) {
       sec('links', 'Sources', `<ul class="sources">${p.links.map(([title, url]) =>
         `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="st">${esc(title)}</span><span class="sd">${esc(hostOf(url))}</span>${ICON.ext}</a></li>`).join('')}</ul>`);
